@@ -1,456 +1,456 @@
-import React, { useState, useEffect } from 'react';
-import { HashRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, PenTool, Box, Hammer, X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { HashRouter, Routes, Route, Link, useLocation } from 'react-router-dom';
 
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import { NavRoute, Project } from './types';
-import { GALLERY_PROJECTS, CATALOG_ITEMS, TIKTOK_VIDEOS, SOCIAL_LINKS, BRAND_LOGO, HERO_IMAGE_URL } from './constants';
+import {
+  GALLERY_PROJECTS,
+  CATALOG_ITEMS,
+  TIKTOK_VIDEOS,
+  SOCIAL_LINKS,
+  HERO_IMAGE_URL,
+  CONTACT_EMAIL,
+  mailtoWithSubject,
+} from './constants';
 
-// --- Home Page Component ---
+// Projects in display order (lowest priority number first)
+const PROJECTS = [...GALLERY_PROJECTS].sort((a, b) => (a.priority ?? 0) - (b.priority ?? 0));
+const byId = (id: string) => PROJECTS.find((p) => p.id === id);
+const projectNo = (p: Project) => String(PROJECTS.indexOf(p) + 1).padStart(2, '0');
+
+// A handful of in-progress shots for the "from the bench" strip on the home page
+const SHOP_PHOTOS: { src: string; caption: string }[] = [
+  { src: 'images/portfolio/dog_crate/build/build1.jpeg', caption: 'Dog crate' },
+  { src: 'images/portfolio/dog_crate/build/build12.jpeg', caption: 'Dog crate' },
+  { src: 'images/portfolio/kids_wardrobe/build/build2.jpeg', caption: 'Kids wardrobe' },
+  { src: 'images/portfolio/mantle/build/build3.jpeg', caption: 'Mantle' },
+  { src: 'images/portfolio/growth_chart/build/build8.jpeg', caption: 'Growth chart' },
+  { src: 'images/portfolio/dog_crate/build/build16.jpeg', caption: 'Dog crate' },
+  { src: 'images/portfolio/router_table/build/build3.jpeg', caption: 'Router table' },
+  { src: 'images/portfolio/workshop_table/build/build2.jpeg', caption: 'Workshop table' },
+];
+
+// --- Home -----------------------------------------------------------------
 const HomePage = () => {
-  const navigate = useNavigate();
+  const crate = byId('dog_crate')!;
+  const featured = ['kids_wardrobe', 'growth_chart', 'bookshelf', 'bench']
+    .map(byId)
+    .filter((p): p is Project => Boolean(p));
 
   return (
-    <div className="flex flex-col">
-      {/* Hero Section */}
-      <section className="relative h-[85vh] flex items-center justify-center overflow-hidden">
-        <div className="absolute inset-0 z-0">
-          <img
-            src={HERO_IMAGE_URL}
-            alt="Woodworking Workshop"
-            className="w-full h-full object-cover opacity-30"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-stone-900/80 to-stone-900/90"></div>
-        </div>
-
-        <div className="relative z-10 max-w-7xl mx-auto px-4 text-center">
-          <div className="mb-8 flex justify-center">
-            <div className="bg-white/10 backdrop-blur-sm rounded-full border border-stone-600 overflow-hidden">
-              <img
-                src={BRAND_LOGO.src}
-                alt={BRAND_LOGO.alt}
-                className="w-32 h-32 md:w-48 md:h-48 rounded-full object-cover bg-stone-50 shadow-2xl transform scale-125"
-              />
+    <>
+      <section className="intro">
+        <div className="wrap intro-grid">
+          <div>
+            <p className="tag">Custom woodworking · Mahwah, NJ</p>
+            <h1 style={{ marginTop: '1.25rem' }}>
+              Furniture for the <em>odd corners</em> of real family homes.
+            </h1>
+            <p className="intro-lede">
+              I'm Joe. I build custom pieces for houses with kids, dogs, and walls that are never
+              quite square: wardrobes, crates, benches, built-ins, and the occasional thing nobody sells.
+              Practical, solid, and made to fit your space instead of a catalog's.
+            </p>
+            <div className="intro-actions">
+              <Link to={NavRoute.CONTACT} className="btn">Tell me what you need</Link>
+              <Link to={NavRoute.PORTFOLIO} className="link arrow">See the work</Link>
             </div>
           </div>
-          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-6xl xl:text-7xl font-serif font-bold text-white mb-6 tracking-tight leading-tight">
-            Made to Measure. <span className="text-wood-500">Built to Last.</span>
-          </h1>
-          <p className="text-xl text-stone-300 mb-10 font-light max-w-2xl mx-auto leading-relaxed">
-            Custom woodworking for your home and family. From Montessori-style kid furniture to stylish dog crates and built-ins, we build practical, beautiful pieces designed to fit your life.
-          </p>
-          <div className="flex flex-col sm:flex-row justify-center gap-4">
-            <button
-              onClick={() => navigate(NavRoute.CATALOG)}
-              className="px-8 py-4 bg-wood-600 hover:bg-wood-500 text-white rounded-full font-semibold transition-all transform hover:scale-105 shadow-lg flex items-center justify-center gap-2"
-            >
-              View Catalog <ArrowRight className="h-4 w-4" />
-            </button>
-            <button
-              onClick={() => navigate(NavRoute.CONTACT)}
-              className="px-8 py-4 border border-stone-500 text-stone-300 hover:text-white hover:border-white rounded-full font-semibold transition-all"
-            >
-              Start Custom Project
-            </button>
+
+          <figure className="intro-figure">
+            <img src={crate.imageUrl} alt="A birch furniture-style dog crate with square cutouts, a black dog lying inside" />
+            <span className="note">Reviewed by the dog. No complaints so far.</span>
+            <figcaption>
+              <b>No. {projectNo(crate)}</b>
+              <span>Dog crate that doubles as an end table</span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section className="about">
+        <div className="wrap about-grid">
+          <figure className="about-photo" style={{ margin: 0 }}>
+            <img src={HERO_IMAGE_URL} alt="The workshop: a long assembly table, a bandsaw, and tools on the wall" />
+            <figcaption><b>The shop</b><span>Where it all gets made</span></figcaption>
+          </figure>
+
+          <div>
+            <p className="tag">How I work</p>
+            <h2 style={{ marginTop: '1rem' }}>
+              Built for the way your family actually uses a room.
+            </h2>
+            <div className="about-copy">
+              <p>
+                Every piece starts with your space: the weird corner, the low ceiling, the spot by the
+                door where the shoes pile up. If you've had a specific idea in your head for a while,
+                even better. We'll figure it out together.
+              </p>
+              <p>
+                I post most builds on Instagram and TikTok as they happen, so you can watch yours come
+                together, sawdust and all.
+              </p>
+            </div>
+
+            <ul className="principles">
+              <li>
+                <span className="tag pencil">01</span>
+                <h3>Made for your home</h3>
+                <p>Sized to your space, down to the quarter inch. Nothing off a shelf.</p>
+              </li>
+              <li>
+                <span className="tag pencil">02</span>
+                <h3>Built to last</h3>
+                <p>Solid wood, real joinery, and attention to detail. It stands up to daily life, and to kids.</p>
+              </li>
+              <li>
+                <span className="tag pencil">03</span>
+                <h3>Safe and solid</h3>
+                <p>Durable hardwoods, rounded edges where little heads go, and family-friendly finishes.</p>
+              </li>
+            </ul>
           </div>
         </div>
       </section>
 
-      {/* Feature Grid */}
-      <section className="py-20 bg-stone-50">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="grid md:grid-cols-3 gap-10 text-center">
-            <div className="p-8 bg-white rounded-2xl shadow-sm border border-stone-100 hover:shadow-md transition-shadow">
-              <div className="w-16 h-16 bg-wood-100 rounded-full flex items-center justify-center mx-auto mb-6 text-wood-600">
-                <PenTool className="h-8 w-8" />
-              </div>
-              <h3 className="text-xl font-bold text-stone-900 mb-3">Made For Your Home</h3>
-              <p className="text-stone-600">Built to fit your space perfectly. Whether it's a weird corner or a specific vision, we'll make it happen.</p>
-            </div>
-            <div className="p-8 bg-white rounded-2xl shadow-sm border border-stone-100 hover:shadow-md transition-shadow">
-              <div className="w-16 h-16 bg-wood-100 rounded-full flex items-center justify-center mx-auto mb-6 text-wood-600">
-                <Hammer className="h-8 w-8" />
-              </div>
-              <h3 className="text-xl font-bold text-stone-900 mb-3">Built To Last</h3>
-              <p className="text-stone-600">Solid wood, real joinery, and attention to detail. Furniture that stands up to daily use (and kids).</p>
-            </div>
-            <div className="p-8 bg-white rounded-2xl shadow-sm border border-stone-100 hover:shadow-md transition-shadow">
-              <div className="w-16 h-16 bg-wood-100 rounded-full flex items-center justify-center mx-auto mb-6 text-wood-600">
-                <Box className="h-8 w-8" />
-              </div>
-              <h3 className="text-xl font-bold text-stone-900 mb-3">Safe & Solid</h3>
-              <p className="text-stone-600">Quality materials that look good and last. We use durable hardwoods and safe, family-friendly finishes.</p>
-            </div>
+      <section className="selected">
+        <div className="wrap">
+          <div className="section-head">
+            <h2>A few recent pieces</h2>
+            <Link to={NavRoute.PORTFOLIO} className="link arrow">All {PROJECTS.length} projects</Link>
+          </div>
+
+          <div className="mosaic">
+            {featured.map((p, i) => (
+              <Link key={p.id} to={`${NavRoute.PORTFOLIO}?p=${p.id}`} className={`tile t${i + 1}`}>
+                <img src={p.imageUrl} alt={p.title} loading="lazy" />
+                <div className="tile-meta">
+                  <span className="tile-title">{p.title}</span>
+                  <span className="tag">No. {projectNo(p)}</span>
+                </div>
+              </Link>
+            ))}
           </div>
         </div>
       </section>
-    </div>
-  );
-};
 
-// --- Portfolio Page Component ---
-const PortfolioPage = () => {
-  const [activeTab, setActiveTab] = useState<'gallery' | 'tiktok'>('gallery');
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
-
-  // When project changes, reset index
-  useEffect(() => {
-    setCurrentImageIndex(0);
-  }, [selectedProject]);
-
-  const handleNextImage = (e: React.MouseEvent, totalImages: number) => {
-    e.stopPropagation();
-    setCurrentImageIndex((prev) => (prev + 1) % totalImages);
-  };
-
-  const handlePrevImage = (e: React.MouseEvent, totalImages: number) => {
-    e.stopPropagation();
-    setCurrentImageIndex((prev) => (prev - 1 + totalImages) % totalImages);
-  };
-
-  const handleThumbnailClick = (e: React.MouseEvent, index: number) => {
-    e.stopPropagation();
-    setCurrentImageIndex(index);
-  };
-
-  return (
-    <div className="pt-12 pb-24 px-4 bg-stone-50 min-h-screen">
-      <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-16">
-          <h1 className="text-4xl md:text-5xl font-serif font-bold text-stone-900 mb-4">Our Work</h1>
-          <p className="text-stone-600 max-w-2xl mx-auto">Explore our gallery of completed commissions and watch the process behind the build.</p>
+      <section className="process">
+        <div className="wrap process-grid">
+          <div>
+            <p className="tag">Commissions</p>
+            <h2 style={{ marginTop: '1rem' }}>How a project usually goes</h2>
+          </div>
+          <ol className="steps">
+            <li>
+              <div>
+                <h3>Tell me about the space</h3>
+                <p>Send a photo, rough measurements, and what you're hoping for. A sketch on the back of an envelope is plenty.</p>
+              </div>
+            </li>
+            <li>
+              <div>
+                <h3>We settle on a design and a price</h3>
+                <p>I'll suggest a wood, a finish, and a rough sketch, and we go back and forth until it's right.</p>
+              </div>
+            </li>
+            <li>
+              <div>
+                <h3>I build it</h3>
+                <p>Cut, glued, sanded and finished in the shop. Follow along online if you like watching the progress.</p>
+              </div>
+            </li>
+          </ol>
         </div>
+      </section>
 
-        {/* Tabs */}
-        <div className="flex justify-center mb-12">
-          <div className="bg-white p-1 rounded-full shadow-sm border border-stone-200 inline-flex">
-            <button
-              onClick={() => setActiveTab('gallery')}
-              className={`px-6 py-2 rounded-full text-sm font-medium transition-all ${activeTab === 'gallery' ? 'bg-stone-900 text-white' : 'text-stone-600 hover:text-stone-900'
-                }`}
-            >
-              Photo Gallery
-            </button>
-            <button
-              onClick={() => setActiveTab('tiktok')}
-              className={`px-6 py-2 rounded-full text-sm font-medium transition-all ${activeTab === 'tiktok' ? 'bg-stone-900 text-white' : 'text-stone-600 hover:text-stone-900'
-                }`}
-            >
-              TikTok Feed
-            </button>
-          </div>
+      <section className="shop" aria-labelledby="shop-title">
+        <div className="wrap section-head">
+          <h2 id="shop-title">From the bench</h2>
+          <span className="tag">Scroll sideways →</span>
         </div>
-
-        {/* Gallery Grid */}
-        {activeTab === 'gallery' && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {GALLERY_PROJECTS.sort((a, b) => (a.priority || 0) - (b.priority || 0)).map((project) => (
-              <div
-                key={project.id}
-                className="group relative overflow-hidden rounded-xl shadow-md cursor-pointer"
-                onClick={() => setSelectedProject(project)}
-              >
-                <div className="aspect-[4/3] bg-stone-200">
-                  <img
-                    src={project.imageUrl}
-                    alt={project.title}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                  />
-                </div>
-                <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
-                  <span className="text-wood-400 text-xs font-bold uppercase tracking-wider mb-1">{project.category}</span>
-                  <h3 className="text-white text-xl font-bold mb-2">{project.title}</h3>
-                  <p className="text-stone-300 text-sm">{project.description}</p>
-                  <div className="mt-3 flex items-center text-white/80 text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity delay-100">
-                    <span>View Project & Process</span>
-                    <ArrowRight className="ml-1 h-3 w-3" />
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* TikTok Grid */}
-        {activeTab === 'tiktok' && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {TIKTOK_VIDEOS.map((video) => (
-              <div key={video.id} className="bg-stone-900 rounded-xl overflow-hidden shadow-lg aspect-[9/16] relative group border border-stone-800">
-                <iframe
-                  src={`https://www.tiktok.com/embed/v2/${video.embedUrl}`}
-                  className="w-full h-full absolute inset-0 border-0"
-                  allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
-                  title={`TikTok video ${video.id}`}
-                ></iframe>
-                {/* Overlay description only appears on hover/focus if needed, but iframe usually captures events */}
-                <div className="pointer-events-none absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/90 to-transparent z-10">
-                  <p className="text-white text-sm font-medium truncate shadow-sm">{video.description}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* Lightbox Modal with Carousel */}
-        {selectedProject && (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-4 backdrop-blur-sm"
-            onClick={() => setSelectedProject(null)}
-          >
-            <button
-              className="absolute top-6 right-6 text-stone-400 hover:text-white p-2 transition-colors z-50 bg-stone-800/50 rounded-full"
-              onClick={(e) => {
-                e.stopPropagation();
-                setSelectedProject(null);
-              }}
-            >
-              <X className="h-8 w-8" />
-            </button>
-
-            <div
-              className="max-w-6xl w-full max-h-screen flex flex-col items-center"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {/* Construct list of all images: Main + Additional */}
-              {(() => {
-                const allImages = [selectedProject.imageUrl, ...(selectedProject.additionalImages || [])];
-                const hasMultipleImages = allImages.length > 1;
-
-                return (
-                  <>
-                    <div className="relative w-full flex justify-center items-center">
-                      {/* Prev Button */}
-                      {hasMultipleImages && (
-                        <button
-                          onClick={(e) => handlePrevImage(e, allImages.length)}
-                          className="absolute left-2 md:left-4 p-2 md:p-3 bg-stone-800/50 hover:bg-stone-700 text-white rounded-full transition-all z-10 backdrop-blur-sm"
-                        >
-                          <ChevronLeft className="h-6 w-6 md:h-8 md:w-8" />
-                        </button>
-                      )}
-
-                      {/* Main Image */}
-                      <img
-                        src={allImages[currentImageIndex]}
-                        alt={`${selectedProject.title} - View ${currentImageIndex + 1}`}
-                        className="max-h-[65vh] md:max-h-[70vh] max-w-full object-contain rounded-md shadow-2xl border border-stone-800"
-                      />
-
-                      {/* Next Button */}
-                      {hasMultipleImages && (
-                        <button
-                          onClick={(e) => handleNextImage(e, allImages.length)}
-                          className="absolute right-2 md:right-4 p-2 md:p-3 bg-stone-800/50 hover:bg-stone-700 text-white rounded-full transition-all z-10 backdrop-blur-sm"
-                        >
-                          <ChevronRight className="h-6 w-6 md:h-8 md:w-8" />
-                        </button>
-                      )}
-                    </div>
-
-                    {/* Thumbnails */}
-                    {hasMultipleImages && (
-                      <div className="flex gap-2 mt-4 overflow-x-auto max-w-full pb-2 px-2 scrollbar-hide">
-                        {allImages.map((img, idx) => (
-                          <button
-                            key={idx}
-                            onClick={(e) => handleThumbnailClick(e, idx)}
-                            className={`relative h-16 w-16 flex-shrink-0 rounded-md overflow-hidden border-2 transition-all ${currentImageIndex === idx ? 'border-wood-500 opacity-100' : 'border-transparent opacity-50 hover:opacity-80'
-                              }`}
-                          >
-                            <img src={img} alt={`Thumbnail ${idx + 1}`} className="w-full h-full object-cover" />
-                          </button>
-                        ))}
-                      </div>
-                    )}
-
-                    {/* Description */}
-                    <div className="mt-4 text-center animate-fade-in max-w-2xl px-4">
-                      <div className="flex items-center justify-center gap-3 mb-2">
-                        <span className="text-wood-500 text-sm font-bold uppercase tracking-wider">{selectedProject.category}</span>
-                        {hasMultipleImages && (
-                          <span className="text-stone-500 text-xs bg-stone-900 px-2 py-0.5 rounded-full">
-                            {currentImageIndex + 1} / {allImages.length}
-                          </span>
-                        )}
-                      </div>
-                      <h3 className="text-2xl md:text-3xl font-serif font-bold text-white mb-2">{selectedProject.title}</h3>
-                      <p className="text-stone-400 text-sm md:text-base">{selectedProject.description}</p>
-                    </div>
-                  </>
-                );
-              })()}
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-};
-
-// --- Catalog Page Component ---
-const CatalogPage = () => {
-  const navigate = useNavigate();
-
-  return (
-    <div className="pt-12 pb-24 px-4 bg-white min-h-screen">
-      <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-16">
-          <h1 className="text-4xl md:text-5xl font-serif font-bold text-stone-900 mb-4">Service Catalog</h1>
-          <p className="text-stone-600 max-w-2xl mx-auto">Standard designs we love to build. All items can be customized to your specific needs.</p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-          {CATALOG_ITEMS.map((item) => (
-            <div key={item.id} className="flex flex-col md:flex-row bg-stone-50 rounded-2xl overflow-hidden shadow-sm border border-stone-100">
-              <div className="md:w-2/5 h-64 md:h-auto relative">
-                <img src={item.imageUrl} alt={item.name} className="absolute inset-0 w-full h-full object-cover" />
-              </div>
-              <div className="p-8 md:w-3/5 flex flex-col">
-                <h3 className="text-2xl font-bold text-stone-900 mb-2">{item.name}</h3>
-                <p className="text-wood-600 font-bold text-lg mb-4">{item.basePrice}</p>
-                <p className="text-stone-600 mb-6 flex-grow">{item.description}</p>
-                <ul className="space-y-2 mb-8">
-                  {item.features.map((feature, idx) => (
-                    <li key={idx} className="flex items-center text-sm text-stone-500">
-                      <CheckCircle2 className="h-4 w-4 text-wood-500 mr-2" />
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-                <button
-                  onClick={() => navigate(NavRoute.CONTACT)}
-                  className="w-full py-3 border-2 border-stone-900 text-stone-900 font-semibold hover:bg-stone-900 hover:text-white transition-colors rounded-lg"
-                >
-                  Request Quote
-                </button>
-              </div>
-            </div>
+        <div className="shop-strip">
+          {SHOP_PHOTOS.map((s) => (
+            <figure key={s.src}>
+              <img src={s.src} alt={s.caption} loading="lazy" />
+              <figcaption>{s.caption}</figcaption>
+            </figure>
           ))}
         </div>
+      </section>
 
-        {/* Custom Request Callout */}
-        <div className="mt-20 bg-wood-600 rounded-3xl p-12 text-center text-white">
-          <h2 className="text-3xl font-serif font-bold mb-4">Have something else in mind?</h2>
-          <p className="mb-8 text-wood-100 max-w-xl mx-auto">We specialize in one-of-a-kind projects. If you can dream it, we can build it.</p>
-          <button
-            onClick={() => navigate(NavRoute.CONTACT)}
-            className="px-10 py-4 bg-white text-wood-700 font-bold rounded-full hover:bg-stone-100 transition-colors shadow-xl"
-          >
-            Start Custom Commission
+      <section className="cta">
+        <div className="wrap cta-inner">
+          <h2>
+            Got a <em>weird corner</em>? Let's fill it.
+          </h2>
+          <div>
+            <p>Email is the easiest way to reach me. Tell me what you're thinking and I'll usually get back to you within a day.</p>
+            <a href={mailtoWithSubject('A project idea')} className="big-mail">{CONTACT_EMAIL}</a>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+};
+
+// --- Lightbox ---------------------------------------------------------------
+const Lightbox = ({ project, onClose }: { project: Project; onClose: () => void }) => {
+  const images = useMemo(() => [project.imageUrl, ...(project.additionalImages ?? [])], [project]);
+  const [index, setIndex] = useState(0);
+  const step = useCallback(
+    (d: number) => setIndex((i) => (i + d + images.length) % images.length),
+    [images.length]
+  );
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'ArrowRight') step(1);
+      if (e.key === 'ArrowLeft') step(-1);
+    };
+    document.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+    };
+  }, [onClose, step]);
+
+  const many = images.length > 1;
+
+  return (
+    <div className="lightbox" role="dialog" aria-modal="true" aria-label={project.title}>
+      <div className="lb-top">
+        <div>
+          <span className="tag">
+            No. {projectNo(project)} · {project.category}
+            {many && ` · ${index === 0 ? 'Finished' : `Build photo ${index} of ${images.length - 1}`}`}
+          </span>
+          <h2>{project.title}</h2>
+        </div>
+        <button className="lb-close" onClick={onClose} autoFocus>Close ✕</button>
+      </div>
+
+      <div className="lb-stage">
+        <img src={images[index]} alt={`${project.title}, photo ${index + 1} of ${images.length}`} />
+        {many && (
+          <>
+            <button className="lb-nav lb-prev" onClick={() => step(-1)} aria-label="Previous photo"><span>←</span></button>
+            <button className="lb-nav lb-next" onClick={() => step(1)} aria-label="Next photo"><span>→</span></button>
+          </>
+        )}
+      </div>
+
+      <div className="lb-bottom">
+        <p>{project.description}</p>
+        {many && (
+          <div className="thumbs">
+            {images.map((src, i) => (
+              <button
+                key={src}
+                onClick={() => setIndex(i)}
+                aria-current={i === index}
+                aria-label={i === 0 ? 'Finished piece' : `Build photo ${i}`}
+              >
+                <img src={src} alt="" loading="lazy" />
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// --- Work -------------------------------------------------------------------
+const PortfolioPage = () => {
+  const location = useLocation();
+  const [tab, setTab] = useState<'photos' | 'videos'>('photos');
+  const [selected, setSelected] = useState<Project | null>(null);
+
+  // Open a project directly when linked from the home page (?p=<id>)
+  useEffect(() => {
+    const id = new URLSearchParams(location.search).get('p');
+    if (id) setSelected(byId(id) ?? null);
+  }, [location.search]);
+
+  return (
+    <>
+      <section className="page-head">
+        <div className="wrap page-head-grid">
+          <h1>The <em>work</em></h1>
+          <p>
+            Finished pieces, and the build photos behind them. Click any project to see how it came
+            together, from rough lumber to the room it lives in.
+          </p>
+        </div>
+      </section>
+
+      <div className="wrap">
+        <div className="tabs" role="tablist">
+          <button role="tab" aria-selected={tab === 'photos'} onClick={() => setTab('photos')}>
+            Projects<span className="count">{PROJECTS.length}</span>
+          </button>
+          <button role="tab" aria-selected={tab === 'videos'} onClick={() => setTab('videos')}>
+            Videos<span className="count">{TIKTOK_VIDEOS.length}</span>
           </button>
         </div>
+
+        {tab === 'photos' && (
+          <div className="work-grid">
+            {PROJECTS.map((p) => {
+              const builds = p.additionalImages?.length ?? 0;
+              return (
+                <button key={p.id} className="work-item" onClick={() => setSelected(p)}>
+                  <img src={p.imageUrl} alt={p.title} loading="lazy" />
+                  <div className="tile-meta">
+                    <span className="tile-title">{p.title}</span>
+                    <span className="tag">No. {projectNo(p)}</span>
+                  </div>
+                  <p className="desc">{p.description}</p>
+                  {builds > 0 && (
+                    <p className="tag" style={{ marginTop: '0.4rem' }}>
+                      + {builds} build photo{builds === 1 ? '' : 's'}
+                    </p>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {tab === 'videos' && (
+          <div className="video-grid">
+            {TIKTOK_VIDEOS.map((v) => (
+              <div key={v.id}>
+                <div className="frame">
+                  <iframe
+                    src={`https://www.tiktok.com/embed/v2/${v.embedUrl}`}
+                    allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
+                    title={v.description}
+                    loading="lazy"
+                  />
+                </div>
+                <p>{v.description}</p>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
-    </div>
+
+      {selected && <Lightbox key={selected.id} project={selected} onClose={() => setSelected(null)} />}
+    </>
   );
 };
 
-// --- Contact Page Component ---
-const ContactPage = () => {
-  return (
-    <div className="pt-12 pb-24 px-4 bg-stone-50 min-h-screen flex items-center">
-      <div className="max-w-5xl mx-auto w-full bg-white rounded-3xl shadow-xl overflow-hidden flex flex-col md:flex-row">
+// --- Price list -------------------------------------------------------------
+const CatalogPage = () => (
+  <>
+    <section className="page-head">
+      <div className="wrap page-head-grid">
+        <h1>Price <em>list</em></h1>
+        <p>
+          Things I've built before and am always happy to build again. Prices are starting points:
+          size, wood, and finish all move the number, and every one of these can be changed to fit.
+        </p>
+      </div>
+    </section>
 
-        {/* Info Side */}
-        <div className="bg-stone-900 p-12 md:w-1/2 text-white flex flex-col justify-between relative overflow-hidden">
-          {/* Abstract BG Shape */}
-          <div className="absolute -top-24 -right-24 w-64 h-64 bg-wood-600 rounded-full opacity-20 blur-3xl"></div>
-          <div className="absolute bottom-0 left-0 w-full h-1/2 bg-gradient-to-t from-black/50 to-transparent"></div>
-
-          <div className="relative z-10">
-            <h2 className="text-3xl font-serif font-bold mb-6">Get in Touch</h2>
-            <p className="text-stone-300 mb-12 leading-relaxed">
-              Ready to start your project? Reach out via email or DM us on social media. We typically respond within 24 hours.
-            </p>
-
-            <div className="space-y-6">
-              <div className="flex items-start space-x-4">
-                <div className="mt-1"><Box className="h-6 w-6 text-wood-500" /></div>
-                <div>
-                  <h4 className="font-bold text-white">Workshop Location</h4>
-                  <p className="text-stone-400 text-sm">Mahwah, NJ</p>
-                </div>
+    <div className="wrap">
+      <ul className="price-list">
+        {CATALOG_ITEMS.map((item) => {
+          const from = item.basePrice.endsWith('+');
+          return (
+            <li key={item.id} className="price-item">
+              <img src={item.imageUrl} alt={item.name} loading="lazy" />
+              <div>
+                <h2>{item.name}</h2>
+                <p className="desc">{item.description}</p>
+                <ul className="specs">
+                  {item.features.map((f) => <li key={f}>{f}</li>)}
+                </ul>
               </div>
-
-              <div className="flex items-start space-x-4">
-                <div className="mt-1"><Box className="h-6 w-6 text-wood-500" /></div> {/* Reusing icon for simplicity */}
-                <div>
-                  <h4 className="font-bold text-white">Follow Us</h4>
-                  <p className="text-stone-400 text-sm">Check out our latest builds on Instagram & TikTok.</p>
-                </div>
+              <div className="price-side">
+                <span className="price">
+                  {from && <small>from</small>}
+                  {item.basePrice.replace(/\+$/, '')}
+                </span>
+                <a href={mailtoWithSubject(`Quote: ${item.name}`)} className="link arrow ask">Ask about this</a>
               </div>
-            </div>
-          </div>
+            </li>
+          );
+        })}
+      </ul>
 
-          <div className="relative z-10 mt-12 pt-12 border-t border-stone-800">
-            <p className="text-wood-400 font-serif italic text-lg">"Measure ten times, cut once."</p>
-          </div>
+      <div className="price-foot">
+        <h2>Something <em>not on the list?</em></h2>
+        <div>
+          <p>Most of what I build started with someone saying "I can't find one that fits." Tell me about yours.</p>
+          <Link to={NavRoute.CONTACT} className="btn">Start a project</Link>
         </div>
-
-        {/* Links Side */}
-        <div className="p-12 md:w-1/2 flex flex-col justify-center">
-          <h3 className="text-2xl font-bold text-stone-900 mb-8">Connect With Us</h3>
-
-          <div className="space-y-4">
-            <a
-              href={SOCIAL_LINKS.email}
-              className="flex items-center justify-between p-6 bg-stone-50 hover:bg-wood-50 border border-stone-200 rounded-xl transition-colors group"
-            >
-              <span className="font-medium text-stone-700 group-hover:text-wood-700">Send an Email</span>
-              <ArrowRight className="h-5 w-5 text-stone-400 group-hover:text-wood-500" />
-            </a>
-
-            <a
-              href={SOCIAL_LINKS.instagram}
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center justify-between p-6 bg-stone-50 hover:bg-pink-50 border border-stone-200 rounded-xl transition-colors group"
-            >
-              <span className="font-medium text-stone-700 group-hover:text-pink-700">Instagram (@truncwoodworks)</span>
-              <ArrowRight className="h-5 w-5 text-stone-400 group-hover:text-pink-500" />
-            </a>
-
-            <a
-              href={SOCIAL_LINKS.tiktok}
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center justify-between p-6 bg-stone-50 hover:bg-stone-100 border border-stone-200 rounded-xl transition-colors group"
-            >
-              <span className="font-medium text-stone-700 group-hover:text-black">TikTok (@truncwoodworks)</span>
-              <ArrowRight className="h-5 w-5 text-stone-400 group-hover:text-black" />
-            </a>
-
-            <a
-              href={SOCIAL_LINKS.youtube}
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center justify-between p-6 bg-stone-50 hover:bg-red-50 border border-stone-200 rounded-xl transition-colors group"
-            >
-              <span className="font-medium text-stone-700 group-hover:text-red-700">YouTube Channel</span>
-              <ArrowRight className="h-5 w-5 text-stone-400 group-hover:text-red-500" />
-            </a>
-          </div>
-        </div>
-
       </div>
     </div>
-  );
-};
+  </>
+);
 
-// --- Main App Structure ---
+// --- Contact ----------------------------------------------------------------
+const ContactPage = () => (
+  <>
+    <section className="page-head">
+      <div className="wrap page-head-grid">
+        <h1>Let's build <em>something.</em></h1>
+        <p>Email is the best way to reach me. I usually reply within a day, often sooner.</p>
+      </div>
+    </section>
+
+    <section className="contact">
+      <div className="wrap contact-grid">
+        <div>
+          <a href={mailtoWithSubject('A project idea')} className="contact-mail">{CONTACT_EMAIL}</a>
+          <div className="contact-help">
+            <p>A few things that help me give you a real answer quickly:</p>
+            <ul>
+              <li>A photo of the space it's going in</li>
+              <li>Rough measurements (a tape measure is fine)</li>
+              <li>What it needs to do, and who's going to climb on it</li>
+              <li>A wood or finish you like, if you already know</li>
+            </ul>
+          </div>
+        </div>
+
+        <aside className="contact-side">
+          <dl>
+            <dt className="tag">Workshop</dt>
+            <dd>Mahwah, New Jersey</dd>
+            <dt className="tag">Follow the builds</dt>
+            <dd>
+              <a className="link" href={SOCIAL_LINKS.instagram} target="_blank" rel="noreferrer">Instagram</a>
+              <a className="link" href={SOCIAL_LINKS.tiktok} target="_blank" rel="noreferrer">TikTok</a>
+              <a className="link" href={SOCIAL_LINKS.youtube} target="_blank" rel="noreferrer">YouTube</a>
+            </dd>
+            <dt className="tag">Handle everywhere</dt>
+            <dd>@truncwoodworks</dd>
+          </dl>
+          <p className="quote">"Measure ten times, cut once."</p>
+        </aside>
+      </div>
+    </section>
+  </>
+);
+
+// --- App shell --------------------------------------------------------------
 const App = () => {
-  const location = useLocation();
+  const { pathname } = useLocation();
 
-  // Scroll to top on route change
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [location]);
+  }, [pathname]);
 
   return (
-    <div className="min-h-screen flex flex-col font-sans text-stone-800">
-      <NavWrapper />
-      <main className="flex-grow">
+    <>
+      <Navbar />
+      <main>
         <Routes>
           <Route path={NavRoute.HOME} element={<HomePage />} />
           <Route path={NavRoute.PORTFOLIO} element={<PortfolioPage />} />
@@ -459,18 +459,10 @@ const App = () => {
         </Routes>
       </main>
       <Footer />
-    </div>
+    </>
   );
 };
 
-// Wrapper to access navigate hook for Navbar
-const NavWrapper = () => {
-  const navigate = useNavigate();
-  const location = useLocation();
-  return <Navbar currentRoute={location.pathname} onNavigate={(path) => navigate(path)} />;
-}
-
-// Root wrapper for Router
 const AppRoot = () => (
   <HashRouter>
     <App />
