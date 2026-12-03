@@ -1749,3 +1749,40 @@ a.item-photo:hover img {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Contact photos: the shop, with Joe's portrait set into its corner */
+.contact-photos {
+  position: relative;
+  align-self: start;
+  padding-bottom: clamp(3rem, 6vw, 5rem);
+}
+
+.contact-shop {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: 1px solid var(--ink);
+}
+
+.contact-me {
+  position: absolute;
+  left: clamp(-2rem, -2vw, -1rem);
+  bottom: 0;
+  width: 42%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 50% 25%;
+  border: 6px solid var(--paper);
+  outline: 1px solid var(--ink);
+}
+
+@media (max-width: 900px) {
+  .contact-photos {
+    max-width: 34rem;
+  }
+
+  .contact-me {
+    left: 1rem;
+  }
+}

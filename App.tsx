@@ -516,9 +516,15 @@ const ContactPage = () => (
         </div>
       </div>
 
-      <figure className="tb-photo">
-        <img src="images/contact/joe-portrait.jpeg" alt="Joe in his shop apron" />
-      </figure>
+      {/* Here's me, and here's where I work */}
+      <div className="contact-photos">
+        <img
+          className="contact-shop"
+          src="images/contact/shop.jpeg"
+          alt="The shop: a basement workshop with a table saw, workbench and a wall of clamps"
+        />
+        <img className="contact-me" src="images/contact/joe-portrait.jpeg" alt="Joe in his shop apron" />
+      </div>
     </section>
 
   </>
