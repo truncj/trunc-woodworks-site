@@ -517,7 +517,7 @@ const ContactPage = () => (
       </div>
 
       <figure className="tb-photo">
-        <img src="images/contact/joe-shop.jpeg" alt="Joe at the table saw in the shop, lining up a crosscut sled" />
+        <img src="images/contact/joe-portrait.jpeg" alt="Joe in his shop apron" />
       </figure>
     </section>
 

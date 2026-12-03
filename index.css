@@ -1551,7 +1551,7 @@ a.item-photo:hover img {
   width: 100%;
   aspect-ratio: 4 / 5;
   object-fit: cover;
-  object-position: 50% 22%;
+  object-position: 50% 30%;
 }
 
 .title-wrap .tb-note {
