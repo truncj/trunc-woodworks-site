@@ -90,6 +90,11 @@ h3 {
 
 h2 {
   font-size: clamp(2rem, 4vw, 3.25rem);
+  font-variation-settings: 'wdth' 72;
+}
+
+dd {
+  text-wrap: pretty;
 }
 
 p {
@@ -401,7 +406,7 @@ button.room:hover .room-name {
   color: var(--muted);
 }
 
-/* A door: the opening in the wall between the living room and the stairs */
+/* A door: the opening in the living room's bottom wall, leaf and swing */
 .living::after {
   content: '';
   position: absolute;
@@ -421,7 +426,8 @@ button.room:hover .room-name {
   height: 64px;
   border-top: 1.5px solid var(--ink);
   border-left: 1.5px solid var(--ink);
-  border-top-left-radius: 100%;
+  border-right: 2px solid var(--ink);
+  border-top-left-radius: 100% 100%;
   pointer-events: none;
 }
 
@@ -594,10 +600,6 @@ button.room:hover .room-name {
    Home, at full strength: the plan's walls, marks and red carried
    through every section instead of only the first screen.
 ------------------------------------------------------------------- */
-.plan-wrap {
-  max-width: 1560px;
-}
-
 .plan-wrap .plan {
   border-width: 16px;
   gap: 10px;
@@ -621,17 +623,72 @@ button.room:hover .room-name {
   font-size: 1rem;
 }
 
-/* The three promises and the process steps sit in walled rooms too */
+/* The three promises: plain notes beside the about copy, like a drawing's notes */
+.about .legend {
+  grid-column: 2;
+  margin: 0.5rem 0 0;
+  display: block;
+  border: 0;
+  background: none;
+  max-width: 36rem;
+}
+
+.about .legend > div {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: 0.35rem 1.25rem;
+  padding: 1rem 0;
+  border-top: 2px solid var(--ink);
+  background: none;
+}
+
+.about .legend > div:last-child {
+  border-bottom: 2px solid var(--ink);
+}
+
+.about .legend dt {
+  color: var(--ink);
+  padding-top: 0.2rem;
+}
+
+.about .legend dd {
+  margin: 0;
+}
+
+/* The process as one dimension line: three marks along a single run */
 .process .steps {
-  gap: var(--wall);
-  background: var(--ink);
-  border: var(--outer-wall) solid var(--ink);
+  position: relative;
+  gap: clamp(1.5rem, 3vw, 3rem);
+}
+
+.process .steps::before,
+.process .steps::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+
+.process .steps::before {
+  left: 0;
+  right: 0;
+  top: 1.625rem;
+  border-top: 2px solid var(--ink);
+}
+
+.process .steps::after {
+  left: 0;
+  right: 0;
+  top: calc(1.625rem - 11px);
+  height: 24px;
+  border-left: 2px solid var(--ink);
+  border-right: 2px solid var(--ink);
 }
 
 .process .steps li {
-  background: var(--paper);
+  position: relative;
+  z-index: 1;
   border-top: 0;
-  padding: clamp(1.25rem, 2.4vw, 2rem);
+  padding: 0;
   gap: 1rem;
 }
 
@@ -640,10 +697,64 @@ button.room:hover .room-name {
   height: 3.25rem;
   font-size: 1.5rem;
   font-variation-settings: var(--tight);
+  margin-left: 1.25rem;
+  outline: 10px solid var(--paper);
 }
 
 .process .steps h3 {
   font-size: clamp(1.6rem, 2.4vw, 2.1rem);
+}
+
+.process .steps p a {
+  color: var(--ink);
+  text-decoration-color: var(--mark);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  .about .legend {
+    grid-column: 1;
+  }
+
+  .process .steps::before {
+    left: 1.625rem;
+    right: auto;
+    top: 0;
+    bottom: 0;
+    border-top: 0;
+    border-left: 2px solid var(--ink);
+  }
+
+  .process .steps::after {
+    left: calc(1.625rem - 11px);
+    width: 24px;
+    right: auto;
+    top: 0;
+    bottom: 0;
+    height: auto;
+    border: 0;
+    border-top: 2px solid var(--ink);
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .process .steps li {
+    padding: 1rem 0 0.5rem 4.75rem;
+    min-height: 3.25rem;
+  }
+
+  .process .steps .pin {
+    position: absolute;
+    left: 0;
+    top: 1rem;
+    margin: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .about .legend > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* The shop is the basement: an ink band under the house */
@@ -658,6 +769,32 @@ button.room:hover .room-name {
 .shop h2 {
   font-size: clamp(2.4rem, 5vw, 4.25rem);
   font-variation-settings: 'wdth' 72;
+}
+
+.shop-strip:focus-visible {
+  outline-color: #fff;
+  outline-offset: -4px;
+}
+
+.shop-item {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+  color: inherit;
+  text-decoration: none;
+}
+
+.shop-item figure {
+  margin: 0;
+}
+
+a.shop-item:hover figcaption {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+a.shop-item:hover img {
+  opacity: 0.88;
 }
 
 .shop-strip {
@@ -696,6 +833,115 @@ button.room:hover .room-name {
 
 .cta-home .mail:hover {
   color: var(--ink);
+}
+
+.cta-home :focus-visible {
+  outline-color: #fff;
+}
+
+.cta-home p + p {
+  margin-top: -0.5rem;
+}
+
+.mail-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+.mail-row .mail {
+  display: inline-block;
+  padding-block: 0.4rem;
+}
+
+.copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.5rem 0.9rem;
+  border: 2px solid currentColor;
+  font-size: 0.9rem;
+  font-weight: 700;
+  transition: background 0.15s, color 0.15s;
+}
+
+.cta-home .copy-btn:hover {
+  background: #fff;
+  color: var(--mark-deep);
+}
+
+/* Bigger tap targets for the small text links */
+.actions .link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.menu-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.6rem 0.25rem;
+}
+
+/* The living room label sits clear of the buttons, by the door */
+.living {
+  padding-bottom: clamp(4rem, 6vw, 5rem);
+}
+
+/* Desktop: the side rooms' photos fill the room instead of leaving paper below */
+@media (min-width: 981px) {
+  .hall .photo,
+  .kitchen .photo {
+    flex: 1;
+    aspect-ratio: auto;
+    min-height: 12rem;
+  }
+
+  .hall .photo img,
+  .kitchen .photo img {
+    position: absolute;
+    inset: 0;
+  }
+}
+
+/* Phones: the plan stays a plan. Two rooms of real work sit above the
+   living room, so the first screen shows photos as well as words. */
+@media (max-width: 560px) {
+  .plan-wrap .plan {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'hall kitchen'
+      'living living'
+      'stairs stairs'
+      'kids play';
+  }
+
+  .plan-wrap .room {
+    padding: 0.75rem;
+  }
+
+  .plan-wrap .living {
+    padding: 1.5rem 1.25rem 4rem;
+  }
+
+  .plan-wrap .room-note {
+    font-size: 0.85rem;
+  }
+
+  .plan-wrap .photo {
+    margin-bottom: 0.4rem;
+  }
+
+  .hall .photo,
+  .kitchen .photo {
+    aspect-ratio: 1 / 1;
+  }
+
+  .living .lede {
+    font-size: 1rem;
+  }
 }
 
 /* ------------------------------------------------------------------

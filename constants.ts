@@ -21,6 +21,13 @@ export const SOCIAL_LINKS = {
 export const mailtoWithSubject = (subject: string) =>
   `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}`;
 
+/** A project email that already asks for what Joe needs to quote. */
+export const PROJECT_MAILTO = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
+  'A project idea'
+)}&body=${encodeURIComponent(
+  'The space (where it goes):\n\nRough measurements:\n\nWhat it needs to do:\n\n(Attach a photo of the spot if you can.)\n'
+)}`;
+
 export const CATALOG_ITEMS: CatalogItem[] = [
   {
     id: '1',

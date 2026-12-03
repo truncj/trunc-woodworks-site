@@ -15,6 +15,21 @@ const Navbar: React.FC = () => {
   // Close the mobile menu whenever the route changes
   useEffect(() => setIsOpen(false), [pathname]);
 
+  // Escape or a tap outside the header closes the menu
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setIsOpen(false);
+    const onClick = (e: MouseEvent) => {
+      if (!(e.target as HTMLElement).closest('.site-header')) setIsOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('click', onClick);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('click', onClick);
+    };
+  }, [isOpen]);
+
   return (
     <header className="site-header">
       <div className="wrap">

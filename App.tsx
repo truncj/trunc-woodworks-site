@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { HashRouter, Routes, Route, Link, useLocation } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Copy, X } from 'lucide-react';
 
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
@@ -12,6 +12,7 @@ import {
   SOCIAL_LINKS,
   CONTACT_EMAIL,
   mailtoWithSubject,
+  PROJECT_MAILTO,
 } from './constants';
 
 // Projects in display order (lowest priority number first)
@@ -44,6 +45,29 @@ const SHOP_PHOTOS: { src: string; caption: string }[] = [
 
 const Pin = ({ n }: { n: string }) => <span className="pin" aria-hidden="true">{n}</span>;
 
+// The project a shop photo belongs to, read from its folder name
+const shopProject = (src: string) => byId(src.split('/')[2]);
+
+// Email address with a copy button, for phones and in-app browsers where mailto does nothing
+const CopyEmail = () => {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(CONTACT_EMAIL);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* clipboard blocked: the address is still selectable text */
+    }
+  };
+  return (
+    <button type="button" className="copy-btn" onClick={copy}>
+      {copied ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
+      <span aria-live="polite">{copied ? 'Copied' : 'Copy address'}</span>
+    </button>
+  );
+};
+
 // --- Home -----------------------------------------------------------------
 const HomePage = () => (
   <>
@@ -52,7 +76,7 @@ const HomePage = () => (
         <div className="room living">
           <h1>Custom furniture for real family homes.</h1>
           <p className="lede">
-            I'm Joe. I build custom pieces for houses with kids, dogs, and walls that are never quite
+            I'm Joe. From my shop in Mahwah, NJ, I build custom pieces for houses with kids, dogs, and walls that are never quite
             square: wardrobes, crates, benches, built-ins, and the occasional thing nobody sells.
             Practical, solid, and made to fit your space instead of a catalog's.
           </p>
@@ -67,10 +91,14 @@ const HomePage = () => (
           const p = byId(r.id);
           if (!p) return null;
           return (
-            <Link key={r.area} to={projectLink(p)} className={`room ${r.area}`}>
+            <Link
+              key={r.area}
+              to={projectLink(p)}
+              className={`room ${r.area}`}
+              aria-label={`${r.room}: ${r.note}. See the finished piece and build photos.`}
+            >
               <span className="photo">
-                <img src={p.imageUrl} alt={p.title} style={r.focus ? { objectPosition: r.focus } : undefined} />
-                <Pin n={projectNo(p)} />
+                <img src={p.imageUrl} alt="" style={r.focus ? { objectPosition: r.focus } : undefined} />
               </span>
               <span className="room-name">{r.room}</span>
               <span className="room-note">{r.note}</span>
@@ -120,7 +148,10 @@ const HomePage = () => (
         <li>
           <Pin n="2" />
           <h3>We settle on a design and a price</h3>
-          <p>I'll suggest a wood, a finish, and a rough sketch, and we go back and forth until it's right.</p>
+          <p>
+            I'll suggest a wood, a finish, and a rough sketch, and we go back and forth until it's right.
+            Standard pieces have starting prices on the <Link to={NavRoute.CATALOG}>price list</Link>.
+          </p>
         </li>
         <li>
           <Pin n="3" />
@@ -134,13 +165,21 @@ const HomePage = () => (
       <div className="wrap">
         <h2 id="shop-title">From the shop</h2>
       </div>
-      <div className="shop-strip">
-        {SHOP_PHOTOS.map((s) => (
-          <figure key={s.src}>
-            <img src={s.src} alt={`${s.caption}, in progress`} loading="lazy" />
-            <figcaption>{s.caption}</figcaption>
-          </figure>
-        ))}
+      <div className="shop-strip" role="region" aria-label="Build photos, scroll sideways" tabIndex={0}>
+        {SHOP_PHOTOS.map((s) => {
+          const p = shopProject(s.src);
+          const fig = (
+            <figure>
+              <img src={s.src} alt={`${s.caption}, in progress`} loading="lazy" />
+              <figcaption>{s.caption}</figcaption>
+            </figure>
+          );
+          return p ? (
+            <Link key={s.src} to={projectLink(p)} className="shop-item">{fig}</Link>
+          ) : (
+            <div key={s.src} className="shop-item">{fig}</div>
+          );
+        })}
       </div>
     </section>
 
@@ -149,7 +188,11 @@ const HomePage = () => (
         <h2>Got a weird corner? Let's fill it.</h2>
         <div>
           <p>Email is the easiest way to reach me. Tell me what you're thinking and I'll usually get back to you within a day.</p>
-          <a href={mailtoWithSubject('A project idea')} className="mail">{CONTACT_EMAIL}</a>
+          <p>A photo of the spot and rough measurements help a lot. A tape measure is plenty.</p>
+          <div className="mail-row">
+            <a href={PROJECT_MAILTO} className="mail">{CONTACT_EMAIL}</a>
+            <CopyEmail />
+          </div>
         </div>
       </div>
     </section>
@@ -379,7 +422,7 @@ const ContactPage = () => (
 
     <section className="wrap contact">
       <div>
-        <a href={mailtoWithSubject('A project idea')} className="mail mail-big">{CONTACT_EMAIL}</a>
+        <a href={PROJECT_MAILTO} className="mail mail-big">{CONTACT_EMAIL}</a>
         <div className="contact-help">
           <p>A few things that help me give you a real answer quickly:</p>
           <ol>
