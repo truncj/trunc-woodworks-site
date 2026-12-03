@@ -21,6 +21,8 @@ export interface CatalogItem {
   description: string;
   features: string[];
   imageUrl: string;
+  /** The Work project that shows this piece and its build photos */
+  projectId?: string;
 }
 
 export enum NavRoute {

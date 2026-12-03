@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { HashRouter, Routes, Route, Link, useLocation } from 'react-router-dom';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { HashRouter, Routes, Route, Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, Copy, X } from 'lucide-react';
 
 import Navbar from './components/Navbar';
@@ -11,14 +11,13 @@ import {
   TIKTOK_VIDEOS,
   SOCIAL_LINKS,
   CONTACT_EMAIL,
-  mailtoWithSubject,
   PROJECT_MAILTO,
+  projectMailto,
 } from './constants';
 
 // Projects in display order (lowest priority number first)
 const PROJECTS = [...GALLERY_PROJECTS].sort((a, b) => (a.priority ?? 0) - (b.priority ?? 0));
 const byId = (id: string) => PROJECTS.find((p) => p.id === id);
-const projectNo = (p: Project) => String(PROJECTS.indexOf(p) + 1);
 const projectLink = (p: Project) => `${NavRoute.PORTFOLIO}?p=${p.id}`;
 
 // The home page is drawn as a floor plan: each room holds a piece built for it.
@@ -67,6 +66,58 @@ const CopyEmail = () => {
     </button>
   );
 };
+
+// The price list entry for a Work project, when there is one
+const priceFor = (projectId: string) => CATALOG_ITEMS.find((c) => c.projectId === projectId);
+
+// The closing email room used at the end of each page
+const EmailCta = ({
+  heading,
+  lead = "Email is the easiest way to reach me. Tell me what you're thinking and I'll usually get back to you within a day.",
+  subject,
+}: {
+  heading: string;
+  lead?: string;
+  subject?: string;
+}) => (
+  <section className="wrap">
+    <div className="cta cta-home">
+      <h2>{heading}</h2>
+      <div>
+        <p>{lead}</p>
+        <p>A photo of the spot and rough measurements help a lot. A tape measure is plenty.</p>
+        <div className="mail-row">
+          <a href={projectMailto(subject)} className="mail">{CONTACT_EMAIL}</a>
+          <CopyEmail />
+        </div>
+      </div>
+    </div>
+  </section>
+);
+
+// The three steps, drawn as one dimension line
+const ProcessSteps = () => (
+  <ol className="steps">
+    <li>
+      <Pin n="1" />
+      <h3>Tell me about the space</h3>
+      <p>Send a photo, rough measurements, and what you're hoping for. A sketch on the back of an envelope is plenty.</p>
+    </li>
+    <li>
+      <Pin n="2" />
+      <h3>We settle on a design and a price</h3>
+      <p>
+        I'll suggest a wood, a finish, and a rough sketch, and we go back and forth until it's right.
+        Standard pieces have starting prices on the <Link to={NavRoute.CATALOG}>price list</Link>.
+      </p>
+    </li>
+    <li>
+      <Pin n="3" />
+      <h3>I build it</h3>
+      <p>Cut, glued, sanded and finished in the shop. Follow along online if you like watching the progress.</p>
+    </li>
+  </ol>
+);
 
 // --- Home -----------------------------------------------------------------
 const HomePage = () => (
@@ -139,26 +190,7 @@ const HomePage = () => (
 
     <section className="process wrap">
       <h2>How a project usually goes</h2>
-      <ol className="steps">
-        <li>
-          <Pin n="1" />
-          <h3>Tell me about the space</h3>
-          <p>Send a photo, rough measurements, and what you're hoping for. A sketch on the back of an envelope is plenty.</p>
-        </li>
-        <li>
-          <Pin n="2" />
-          <h3>We settle on a design and a price</h3>
-          <p>
-            I'll suggest a wood, a finish, and a rough sketch, and we go back and forth until it's right.
-            Standard pieces have starting prices on the <Link to={NavRoute.CATALOG}>price list</Link>.
-          </p>
-        </li>
-        <li>
-          <Pin n="3" />
-          <h3>I build it</h3>
-          <p>Cut, glued, sanded and finished in the shop. Follow along online if you like watching the progress.</p>
-        </li>
-      </ol>
+      <ProcessSteps />
     </section>
 
     <section className="shop" aria-labelledby="shop-title">
@@ -183,19 +215,7 @@ const HomePage = () => (
       </div>
     </section>
 
-    <section className="wrap">
-      <div className="cta cta-home">
-        <h2>Got a weird corner? Let's fill it.</h2>
-        <div>
-          <p>Email is the easiest way to reach me. Tell me what you're thinking and I'll usually get back to you within a day.</p>
-          <p>A photo of the spot and rough measurements help a lot. A tape measure is plenty.</p>
-          <div className="mail-row">
-            <a href={PROJECT_MAILTO} className="mail">{CONTACT_EMAIL}</a>
-            <CopyEmail />
-          </div>
-        </div>
-      </div>
-    </section>
+    <EmailCta heading="Got a weird corner? Let's fill it." />
   </>
 );
 
@@ -203,46 +223,79 @@ const HomePage = () => (
 const Lightbox = ({ project, onClose }: { project: Project; onClose: () => void }) => {
   const images = useMemo(() => [project.imageUrl, ...(project.additionalImages ?? [])], [project]);
   const [index, setIndex] = useState(0);
+  const dialog = useRef<HTMLDivElement>(null);
+  const touchX = useRef<number | null>(null);
   const step = useCallback(
     (d: number) => setIndex((i) => (i + d + images.length) % images.length),
     [images.length]
   );
+  const item = priceFor(project.id);
+
+  // Remember what opened the lightbox (read during render, before Close takes focus)
+  // and give focus back to it once the lightbox closes
+  const [opener] = useState(() => document.activeElement as HTMLElement | null);
+  useEffect(() => {
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = '';
+      if (opener && opener !== document.body && document.contains(opener)) opener.focus();
+    };
+  }, [opener]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
       if (e.key === 'ArrowRight') step(1);
       if (e.key === 'ArrowLeft') step(-1);
+      // Keep Tab inside the dialog
+      if (e.key === 'Tab' && dialog.current) {
+        const stops = dialog.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled])');
+        if (!stops.length) return;
+        const first = stops[0];
+        const last = stops[stops.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     document.addEventListener('keydown', onKey);
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
-    };
+    return () => document.removeEventListener('keydown', onKey);
   }, [onClose, step]);
 
   const many = images.length > 1;
 
   return (
-    <div className="lightbox" role="dialog" aria-modal="true" aria-label={project.title}>
+    <div className="lightbox" role="dialog" aria-modal="true" aria-label={project.title} ref={dialog}>
       <div className="lb-top">
         <div className="lb-title">
-          <Pin n={projectNo(project)} />
-          <div>
-            <h2>{project.title}</h2>
-            <p className="lb-count">
-              {index === 0 ? 'Finished' : `Build photo ${index} of ${images.length - 1}`}
-            </p>
-          </div>
+          <h2>{project.title}</h2>
+          <p className="lb-count">
+            {index === 0 ? 'Finished' : `Build photo ${index} of ${images.length - 1}`}
+          </p>
         </div>
         <button className="lb-close" onClick={onClose} autoFocus>
           <X size={18} strokeWidth={2} aria-hidden="true" /> Close
         </button>
       </div>
 
-      <div className="lb-stage">
-        <img src={images[index]} alt={`${project.title}, photo ${index + 1} of ${images.length}`} />
+      <div
+        className="lb-stage"
+        onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
+        onTouchEnd={(e) => {
+          if (touchX.current === null || !many) return;
+          const dx = e.changedTouches[0].clientX - touchX.current;
+          if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
+          touchX.current = null;
+        }}
+      >
+        <img
+          src={images[index]}
+          alt={index === 0 ? `${project.title}, finished` : `${project.title}, build photo ${index}`}
+        />
         {many && (
           <>
             <button className="lb-nav lb-prev" onClick={() => step(-1)} aria-label="Previous photo">
@@ -257,6 +310,16 @@ const Lightbox = ({ project, onClose }: { project: Project; onClose: () => void 
 
       <div className="lb-bottom">
         <p>{project.description}</p>
+        <div className="lb-actions">
+          <a className="link" href={projectMailto(`Something like the ${project.title.toLowerCase()}`)}>
+            Ask about one like this
+          </a>
+          {item && (
+            <Link className="link" to={NavRoute.CATALOG}>
+              On the price list, starting at {item.basePrice.replace('+', '')}
+            </Link>
+          )}
+        </div>
         {many && (
           <div className="thumbs">
             {images.map((src, i) => (
@@ -279,14 +342,22 @@ const Lightbox = ({ project, onClose }: { project: Project; onClose: () => void 
 // --- Work -------------------------------------------------------------------
 const PortfolioPage = () => {
   const location = useLocation();
-  const [tab, setTab] = useState<'photos' | 'videos'>('photos');
-  const [selected, setSelected] = useState<Project | null>(null);
+  const navigate = useNavigate();
+  const params = new URLSearchParams(location.search);
+  const tab = params.get('tab') === 'videos' ? 'videos' : 'photos';
+  const selected = byId(params.get('p') ?? '') ?? null;
+  const openedHere = (location.state as { fromGrid?: boolean } | null)?.fromGrid;
 
-  // Open a project directly when linked from the home page (?p=<id>)
-  useEffect(() => {
-    const id = new URLSearchParams(location.search).get('p');
-    if (id) setSelected(byId(id) ?? null);
-  }, [location.search]);
+  // Opening a project puts it in the address, so Back closes it and the link can be shared
+  const open = (p: Project) => navigate(projectLink(p), { state: { fromGrid: true } });
+  const close = useCallback(() => {
+    if (openedHere) navigate(-1);
+    else navigate(NavRoute.PORTFOLIO, { replace: true });
+  }, [openedHere, navigate]);
+  const showTab = (t: 'photos' | 'videos') =>
+    navigate(t === 'videos' ? `${NavRoute.PORTFOLIO}?tab=videos` : NavRoute.PORTFOLIO, { replace: true });
+
+  const roomFor = (id: string) => PLAN_ROOMS.find((r) => r.id === id)?.room;
 
   return (
     <>
@@ -299,11 +370,11 @@ const PortfolioPage = () => {
       </section>
 
       <div className="wrap">
-        <div className="tabs" role="tablist">
-          <button role="tab" aria-selected={tab === 'photos'} onClick={() => setTab('photos')}>
+        <div className="tabs">
+          <button aria-pressed={tab === 'photos'} onClick={() => showTab('photos')}>
             Projects <span className="count">{PROJECTS.length}</span>
           </button>
-          <button role="tab" aria-selected={tab === 'videos'} onClick={() => setTab('videos')}>
+          <button aria-pressed={tab === 'videos'} onClick={() => showTab('videos')}>
             Videos <span className="count">{TIKTOK_VIDEOS.length}</span>
           </button>
         </div>
@@ -312,16 +383,22 @@ const PortfolioPage = () => {
           <div className="plan work-plan">
             {PROJECTS.map((p) => {
               const builds = p.additionalImages?.length ?? 0;
+              const room = roomFor(p.id);
+              const buildText = builds > 0 ? `${builds} build photo${builds === 1 ? '' : 's'}` : '';
               return (
-                <button key={p.id} className="room work-room" onClick={() => setSelected(p)}>
+                <button
+                  key={p.id}
+                  className="room work-room"
+                  onClick={() => open(p)}
+                  aria-label={`${p.title}. See the finished piece${builds ? ` and ${buildText}` : ''}.`}
+                >
                   <span className="photo">
-                    <img src={p.imageUrl} alt={p.title} loading="lazy" />
-                    <Pin n={projectNo(p)} />
+                    <img src={p.imageUrl} alt="" loading="lazy" />
                   </span>
                   <span className="room-name">{p.title}</span>
                   <span className="room-note">{p.description}</span>
-                  {builds > 0 && (
-                    <span className="room-meta">{builds} build photo{builds === 1 ? '' : 's'}</span>
+                  {(room || buildText) && (
+                    <span className="room-meta">{[room, buildText].filter(Boolean).join(' · ')}</span>
                   )}
                 </button>
               );
@@ -342,19 +419,32 @@ const PortfolioPage = () => {
                   />
                 </div>
                 <p>{v.description}</p>
+                <a
+                  className="link"
+                  href={`https://www.tiktok.com/@truncwoodworks/video/${v.embedUrl}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Watch on TikTok
+                </a>
               </div>
             ))}
           </div>
         )}
       </div>
 
-      {selected && <Lightbox key={selected.id} project={selected} onClose={() => setSelected(null)} />}
+      <EmailCta heading="Something like this for your place?" />
+
+      {selected && <Lightbox key={selected.id} project={selected} onClose={close} />}
     </>
   );
 };
 
 // --- Price list -------------------------------------------------------------
-// Laid out like the schedule table on a set of drawings.
+// Laid out like the schedule table on a set of drawings, cheapest first.
+const priceValue = (price: string) => Number(price.replace(/[^0-9]/g, ''));
+const SCHEDULE = [...CATALOG_ITEMS].sort((a, b) => priceValue(a.basePrice) - priceValue(b.basePrice));
+
 const CatalogPage = () => (
   <>
     <section className="page-head wrap">
@@ -369,45 +459,57 @@ const CatalogPage = () => (
       <table className="schedule">
         <thead>
           <tr>
-            <th scope="col" className="c-mark">Mark</th>
             <th scope="col" className="c-item">Piece</th>
             <th scope="col" className="c-notes">Notes</th>
             <th scope="col" className="c-price">Starting at</th>
           </tr>
         </thead>
         <tbody>
-          {CATALOG_ITEMS.map((item, i) => (
-            <tr key={item.id}>
-              <td className="c-mark"><Pin n={String.fromCharCode(65 + i)} /></td>
-              <td className="c-item">
-                <div className="item">
-                  <img src={item.imageUrl} alt="" loading="lazy" />
-                  <span>
-                    <strong>{item.name}</strong>
-                    <a href={mailtoWithSubject(`Quote: ${item.name}`)} className="link">Ask about this</a>
-                  </span>
-                </div>
-              </td>
-              <td className="c-notes">
-                <p>{item.description}</p>
-                <ul>
-                  {item.features.map((f) => <li key={f}>{f}</li>)}
-                </ul>
-              </td>
-              <td className="c-price">{item.basePrice}</td>
-            </tr>
-          ))}
+          {SCHEDULE.map((item) => {
+            const p = item.projectId ? byId(item.projectId) : undefined;
+            const builds = p?.additionalImages?.length ?? 0;
+            return (
+              <tr key={item.id}>
+                <td className="c-item">
+                  <div className="item">
+                    {p ? (
+                      <Link to={projectLink(p)} className="item-photo" tabIndex={-1} aria-hidden="true">
+                        <img src={item.imageUrl} alt="" loading="lazy" />
+                      </Link>
+                    ) : (
+                      <span className="item-photo"><img src={item.imageUrl} alt="" loading="lazy" /></span>
+                    )}
+                    <span>
+                      <strong>{item.name}</strong>
+                      <span className="item-links">
+                        {p && (
+                          <Link to={projectLink(p)} className="link">
+                            See the build{builds ? ` (${builds} photo${builds === 1 ? '' : 's'})` : ''}
+                          </Link>
+                        )}
+                        <a href={projectMailto(`Quote: ${item.name}`)} className="link">Ask about this</a>
+                      </span>
+                    </span>
+                  </div>
+                </td>
+                <td className="c-notes">
+                  <p>{item.description}</p>
+                  <ul>
+                    {item.features.map((f) => <li key={f}>{f}</li>)}
+                  </ul>
+                </td>
+                <td className="c-price">{item.basePrice}</td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
-
-      <div className="cta">
-        <h2>Something not on the list?</h2>
-        <div>
-          <p>Most of what I build started with someone saying "I can't find one that fits." Tell me about yours.</p>
-          <Link to={NavRoute.CONTACT} className="btn">Start a project</Link>
-        </div>
-      </div>
     </div>
+
+    <EmailCta
+      heading="Something not on the list?"
+      lead={`Most of what I build started with someone saying "I can't find one that fits." Tell me about yours.`}
+    />
   </>
 );
 
@@ -417,12 +519,15 @@ const ContactPage = () => (
   <>
     <section className="page-head wrap">
       <h1>Let's build something.</h1>
-      <p>Email is the best way to reach me. I usually reply within a day, often sooner.</p>
     </section>
 
     <section className="wrap contact">
       <div>
-        <a href={PROJECT_MAILTO} className="mail mail-big">{CONTACT_EMAIL}</a>
+        <div className="mail-row">
+          <a href={PROJECT_MAILTO} className="mail mail-big">{CONTACT_EMAIL}</a>
+          <CopyEmail />
+        </div>
+        <p className="contact-reply">Email is the best way to reach me. I usually reply within a day, often sooner.</p>
         <div className="contact-help">
           <p>A few things that help me give you a real answer quickly:</p>
           <ol>
@@ -434,21 +539,31 @@ const ContactPage = () => (
         </div>
       </div>
 
-      <dl className="title-block">
-        <div><dt>Shop</dt><dd>Trunc Woodworks</dd></div>
-        <div><dt>Built by</dt><dd>Joe</dd></div>
-        <div><dt>Location</dt><dd>Mahwah, New Jersey</dd></div>
-        <div><dt>Email</dt><dd><a className="link" href={mailtoWithSubject('A project idea')}>{CONTACT_EMAIL}</a></dd></div>
-        <div>
-          <dt>Follow the builds</dt>
-          <dd className="socials">
-            <a className="link" href={SOCIAL_LINKS.instagram} target="_blank" rel="noreferrer">Instagram</a>
-            <a className="link" href={SOCIAL_LINKS.tiktok} target="_blank" rel="noreferrer">TikTok</a>
-            <a className="link" href={SOCIAL_LINKS.youtube} target="_blank" rel="noreferrer">YouTube</a>
-          </dd>
-        </div>
-        <div className="tb-note"><dd>Measure ten times, cut once.</dd></div>
-      </dl>
+      <div className="title-wrap">
+        <figure className="tb-photo">
+          <img src="images/portfolio/bench/build/build2.jpeg" alt="Building the entryway bench in the shop" />
+        </figure>
+        <dl className="title-block">
+          <div><dt>Built by</dt><dd>Joe, Trunc Woodworks</dd></div>
+          <div><dt>Location</dt><dd>Mahwah, New Jersey</dd></div>
+          <div><dt>Replies</dt><dd>Usually within a day</dd></div>
+          <div><dt>Email</dt><dd><a className="link" href={PROJECT_MAILTO}>{CONTACT_EMAIL}</a></dd></div>
+          <div>
+            <dt>Follow the builds</dt>
+            <dd className="socials">
+              <a className="link" href={SOCIAL_LINKS.instagram} target="_blank" rel="noreferrer">Instagram</a>
+              <a className="link" href={SOCIAL_LINKS.tiktok} target="_blank" rel="noreferrer">TikTok</a>
+              <a className="link" href={SOCIAL_LINKS.youtube} target="_blank" rel="noreferrer">YouTube</a>
+            </dd>
+          </div>
+        </dl>
+        <p className="tb-note">Measure ten times, cut once.</p>
+      </div>
+    </section>
+
+    <section className="process wrap contact-process">
+      <h2>What happens next</h2>
+      <ProcessSteps />
     </section>
   </>
 );

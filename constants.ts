@@ -10,23 +10,31 @@ export const HERO_IMAGE_URL = 'images/catalog/hero.jpeg';
 
 export const CONTACT_EMAIL = 'joe@truncale.dev';
 
+// Every email link on the site opens the same short brief: the four things
+// that help Joe give a real answer (the same list as the Contact page).
+const PROJECT_BRIEF = [
+  'A photo of the space it is going in (attach it here):',
+  '',
+  'Rough measurements (a tape measure is fine):',
+  '',
+  "What it needs to do, and who's going to climb on it:",
+  '',
+  'A wood or finish you like, if you already know:',
+  '',
+].join('\n');
+
+/** A mailto link with the subject filled in and the project brief as the body. */
+export const projectMailto = (subject = 'A project idea') =>
+  `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(PROJECT_BRIEF)}`;
+
+export const PROJECT_MAILTO = projectMailto();
+
 export const SOCIAL_LINKS = {
   instagram: 'https://instagram.com/truncwoodworks',
   tiktok: 'https://tiktok.com/@truncwoodworks',
   youtube: 'https://youtube.com/@truncwoodworks',
-  email: `mailto:${CONTACT_EMAIL}`
+  email: PROJECT_MAILTO
 };
-
-// Builds a mailto link with a subject line already filled in.
-export const mailtoWithSubject = (subject: string) =>
-  `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}`;
-
-/** A project email that already asks for what Joe needs to quote. */
-export const PROJECT_MAILTO = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
-  'A project idea'
-)}&body=${encodeURIComponent(
-  'The space (where it goes):\n\nRough measurements:\n\nWhat it needs to do:\n\n(Attach a photo of the spot if you can.)\n'
-)}`;
 
 export const CATALOG_ITEMS: CatalogItem[] = [
   {
@@ -35,7 +43,8 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     basePrice: '$450+',
     description: 'Sturdy, handcrafted benches for entryways, dining tables, or mudrooms. Built to handle daily life.',
     features: ['Solid hardwood construction', 'Custom lengths', 'Optional storage underneath'],
-    imageUrl: 'images/catalog/entryway_bench.jpeg'
+    imageUrl: 'images/catalog/entryway_bench.jpeg',
+    projectId: 'bench'
   },
   {
     id: '2',
@@ -43,15 +52,17 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     basePrice: '$600+',
     description: 'Floor-to-ceiling or floating wall-mounted units designed to showcase your library perfectly.',
     features: ['Adjustable shelving', 'Built-in options available', 'Crown molding details'],
-    imageUrl: 'images/catalog/bookshelf.jpeg'
+    imageUrl: 'images/catalog/bookshelf.jpeg',
+    projectId: 'bookshelf'
   },
   {
     id: '3',
     name: 'Personalized Wooden Growth Charts',
-    basePrice: '$120',
+    basePrice: '$120+',
     description: 'Heirloom quality rulers to track your little one’s height. Moves with you, unlike marks on a doorframe.',
     features: ['Custom name engraving', 'Variety of stains', 'Easy wall mounting'],
-    imageUrl: 'images/catalog/growth_chart.jpeg'
+    imageUrl: 'images/catalog/growth_chart.jpeg',
+    projectId: 'growth_chart'
   },
   {
     id: '4',
@@ -59,7 +70,8 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     basePrice: '$850+',
     description: 'Montessori-inspired open wardrobes that encourage independence and keep clothes organized.',
     features: ['Accessible height', 'Solid wood joinery', 'Safety rounded corners'],
-    imageUrl: 'images/catalog/kids_wardrobe.jpeg'
+    imageUrl: 'images/catalog/kids_wardrobe.jpeg',
+    projectId: 'kids_wardrobe'
   },
   {
     id: '5',
@@ -67,39 +79,44 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     basePrice: '$350+',
     description: 'Durable, low-profile tables perfect for trains, legos, drawing, and imaginative play.',
     features: ['Easy-clean finish', 'Storage bins included', 'Rounded edges for safety'],
-    imageUrl: 'images/catalog/play_table.jpeg'
+    imageUrl: 'images/catalog/play_table.jpeg',
+    projectId: 'play_table'
   },
   {
     id: '6',
     name: 'Toy Storage Units',
     basePrice: '$400+',
     description: 'Stylish organization solutions that look beautiful in your living room while hiding the clutter.',
-    features: ['Deep storage cubbies', 'Soft-close lids', 'Modern aesthetic'],
-    imageUrl: 'images/catalog/toy_storage.jpeg'
+    features: ['Deep storage cubbies', 'Modern aesthetic'],
+    imageUrl: 'images/catalog/toy_storage.jpeg',
+    projectId: 'toy_storage'
   },
   {
     id: '7',
     name: 'Custom Baby Gates',
     basePrice: '$250+',
     description: 'Safety without sacrificing style. Secure, custom-fit gates that match your home’s woodwork.',
-    features: ['Secure latching', 'Matches stair banisters', 'No-trip threshold'],
-    imageUrl: 'images/catalog/baby_gate.jpeg'
+    features: ['Secure latching', 'Matches stair banisters'],
+    imageUrl: 'images/catalog/baby_gate.jpeg',
+    projectId: 'baby_gate'
   },
   {
     id: '8',
     name: 'Furniture-Style Dog Crates',
     basePrice: '$900+',
     description: 'A cozy den for your pet that doubles as a functional end table or media console.',
-    features: ['Chew-resistant bars', 'Removable tray', 'Integrates with decor'],
-    imageUrl: 'images/catalog/dog_crate.jpeg'
+    features: ['Removable tray', 'Integrates with decor'],
+    imageUrl: 'images/catalog/dog_crate.jpeg',
+    projectId: 'dog_crate'
   },
   {
     id: '9',
     name: 'Custom Picture Frames',
     basePrice: '$80+',
     description: 'Showcase your memories with handcrafted frames made from premium hardwoods to match your decor.',
-    features: ['Custom sizing', 'Museum-quality glass options', 'Various wood species available'],
-    imageUrl: 'images/catalog/picture_frame.jpeg'
+    features: ['Custom sizing', 'Various wood species available'],
+    imageUrl: 'images/catalog/picture_frame.jpeg',
+    projectId: 'picture_frame'
   },
   {
     id: '10',
@@ -107,7 +124,8 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     basePrice: '$65+',
     description: 'Upgrade your kitchen or built-ins with custom-made doors. Shaker, slab, or raised panel styles available.',
     features: ['Exact sizing', 'Hinge boring available', 'Paint-grade or stain-grade'],
-    imageUrl: 'images/catalog/cabinet_doors.jpeg'
+    imageUrl: 'images/catalog/cabinet_doors.jpeg',
+    projectId: 'cabinet_doors'
   }
 ];
 
