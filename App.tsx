@@ -9,7 +9,6 @@ import {
   GALLERY_PROJECTS,
   CATALOG_ITEMS,
   TIKTOK_VIDEOS,
-  SOCIAL_LINKS,
   CONTACT_EMAIL,
   PROJECT_MAILTO,
   projectMailto,
@@ -520,31 +519,8 @@ const ContactPage = () => (
       <figure className="tb-photo">
         <img src="images/contact/joe-shop.jpeg" alt="Joe at the table saw in the shop, lining up a crosscut sled" />
       </figure>
-
-      {/* The title block runs along the bottom of the sheet, like on a drawing */}
-      <div className="title-wrap">
-        <dl className="title-block">
-          <div><dt>Built by</dt><dd>Joe, Trunc Woodworks</dd></div>
-          <div><dt>Location</dt><dd>Mahwah, New Jersey</dd></div>
-          <div><dt>Replies</dt><dd>Usually within a day</dd></div>
-          <div><dt>Email</dt><dd><a className="link" href={PROJECT_MAILTO}>{CONTACT_EMAIL}</a></dd></div>
-          <div>
-            <dt>Follow the builds</dt>
-            <dd className="socials">
-              <a className="link" href={SOCIAL_LINKS.instagram} target="_blank" rel="noreferrer">Instagram</a>
-              <a className="link" href={SOCIAL_LINKS.tiktok} target="_blank" rel="noreferrer">TikTok</a>
-              <a className="link" href={SOCIAL_LINKS.youtube} target="_blank" rel="noreferrer">YouTube</a>
-            </dd>
-          </div>
-        </dl>
-        <p className="tb-note">Measure ten times, cut once.</p>
-      </div>
     </section>
 
-    <section className="process wrap contact-process">
-      <h2>What happens next</h2>
-      <ProcessSteps />
-    </section>
   </>
 );
 
