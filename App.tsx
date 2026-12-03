@@ -29,16 +29,17 @@ const PLAN_ROOMS: { area: string; room: string; id: string; note: string; focus?
   { area: 'play', room: 'Playroom', id: 'toy_storage', note: 'Toy bins painted to match the built-ins' },
 ];
 
-// In-progress shots for the "from the shop" strip
+// In-progress shots for the "from the shop" strip: one per project, no repeats
 const SHOP_PHOTOS: { src: string; caption: string }[] = [
   { src: 'images/portfolio/dog_crate/build/build1.jpeg', caption: 'Dog crate' },
-  { src: 'images/portfolio/dog_crate/build/build12.jpeg', caption: 'Dog crate' },
   { src: 'images/portfolio/kids_wardrobe/build/build2.jpeg', caption: 'Kids wardrobe' },
-  { src: 'images/portfolio/mantle/build/build3.jpeg', caption: 'Mantle' },
-  { src: 'images/portfolio/growth_chart/build/build8.jpeg', caption: 'Growth chart' },
-  { src: 'images/portfolio/dog_crate/build/build16.jpeg', caption: 'Dog crate' },
+  { src: 'images/portfolio/growth_chart/build/build3.jpeg', caption: 'Growth chart' },
+  { src: 'images/portfolio/bench/build/build2.jpeg', caption: 'Bench' },
+  { src: 'images/portfolio/mantle/build/build5.jpeg', caption: 'Mantle' },
   { src: 'images/portfolio/router_table/build/build3.jpeg', caption: 'Router table' },
+  { src: 'images/portfolio/play_table/build/build4.jpeg', caption: 'Play table' },
   { src: 'images/portfolio/workshop_table/build/build2.jpeg', caption: 'Workshop table' },
+  { src: 'images/portfolio/picture_frame/build/build3.jpeg', caption: 'Picture frame' },
 ];
 
 const Pin = ({ n }: { n: string }) => <span className="pin" aria-hidden="true">{n}</span>;
