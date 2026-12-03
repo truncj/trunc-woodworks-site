@@ -67,9 +67,6 @@ const CopyEmail = () => {
   );
 };
 
-// The price list entry for a Work project, when there is one
-const priceFor = (projectId: string) => CATALOG_ITEMS.find((c) => c.projectId === projectId);
-
 // The closing email room used at the end of each page
 const EmailCta = ({
   heading,
@@ -127,7 +124,7 @@ const HomePage = () => (
         <div className="room living">
           <h1>Custom woodworking for real family homes.</h1>
           <p className="lede">
-            I'm Joe. From my shop in Mahwah, NJ, I build custom pieces for houses with kids, dogs, and walls that are never quite
+            I'm Joe. I build custom pieces for houses with kids, dogs, and walls that are never quite
             square: wardrobes, crates, benches, built-ins, and the occasional thing nobody sells.
             Practical, solid, and made to fit your space instead of a catalog's.
           </p>
@@ -135,7 +132,6 @@ const HomePage = () => (
             <Link to={NavRoute.CONTACT} className="btn">Tell me about your space</Link>
             <Link to={NavRoute.PORTFOLIO} className="link">See all the work</Link>
           </div>
-          <span className="room-name living-name">Living room</span>
         </div>
 
         {PLAN_ROOMS.map((r) => {
@@ -229,7 +225,6 @@ const Lightbox = ({ project, onClose }: { project: Project; onClose: () => void 
     (d: number) => setIndex((i) => (i + d + images.length) % images.length),
     [images.length]
   );
-  const item = priceFor(project.id);
 
   // Remember what opened the lightbox (read during render, before Close takes focus)
   // and give focus back to it once the lightbox closes
@@ -310,16 +305,6 @@ const Lightbox = ({ project, onClose }: { project: Project; onClose: () => void 
 
       <div className="lb-bottom">
         <p>{project.description}</p>
-        <div className="lb-actions">
-          <a className="link" href={projectMailto(`Something like the ${project.title.toLowerCase()}`)}>
-            Ask about one like this
-          </a>
-          {item && (
-            <Link className="link" to={NavRoute.CATALOG}>
-              On the price list, starting at {item.basePrice.replace('+', '')}
-            </Link>
-          )}
-        </div>
         {many && (
           <div className="thumbs">
             {images.map((src, i) => (
@@ -346,14 +331,11 @@ const PortfolioPage = () => {
   const params = new URLSearchParams(location.search);
   const tab = params.get('tab') === 'videos' ? 'videos' : 'photos';
   const selected = byId(params.get('p') ?? '') ?? null;
-  const openedHere = (location.state as { fromGrid?: boolean } | null)?.fromGrid;
 
   // Opening a project puts it in the address, so Back closes it and the link can be shared
-  const open = (p: Project) => navigate(projectLink(p), { state: { fromGrid: true } });
-  const close = useCallback(() => {
-    if (openedHere) navigate(-1);
-    else navigate(NavRoute.PORTFOLIO, { replace: true });
-  }, [openedHere, navigate]);
+  const open = (p: Project) => navigate(projectLink(p));
+  // Closing always works, even where the browser blocks going back (embedded previews)
+  const close = useCallback(() => navigate(NavRoute.PORTFOLIO, { replace: true }), [navigate]);
   const showTab = (t: 'photos' | 'videos') =>
     navigate(t === 'videos' ? `${NavRoute.PORTFOLIO}?tab=videos` : NavRoute.PORTFOLIO, { replace: true });
 
