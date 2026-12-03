@@ -1,7 +1,9 @@
 /* ------------------------------------------------------------------
    Trunc Woodworks
-   Paper, pencil and sawdust. One accent colour (carpenter's pencil red),
-   used sparingly. Serif for voice, sans for reading, mono for measurements.
+   Colours come from Joe's own paint jobs: the slate blue of the built-ins
+   and the mustard of the kids' bookshelf, on plain white walls.
+   Stencil display type, like the numbers on the growth charts and the
+   stamps on a lumber cart; a plain grotesque for reading.
 ------------------------------------------------------------------- */
 
 :root {
@@ -13,13 +15,16 @@
   --muted: #676c69;
   --rule: #e1e3df;
   --rule-strong: #b8bcb7;
-  --maple: #d8c3a0;
-  --walnut: #2a3f50;
+  --maple: #f3dfa6;
+  --walnut: #26394a;
   --pencil: #33556e;
+  --slate: #34506a;
+  --slate-deep: #26394a;
+  --mustard: #d9a62e;
+  --mustard-soft: #f3dfa6;
 
-  --serif: 'Fraunces', 'Iowan Old Style', Georgia, serif;
-  --sans: 'Instrument Sans', 'Helvetica Neue', Arial, sans-serif;
-  --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  --display: 'Big Shoulders Stencil', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+  --sans: 'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif;
 
   --gutter: clamp(1rem, 4vw, 3rem);
   --max: 1240px;
@@ -78,11 +83,11 @@ button {
 h1,
 h2,
 h3 {
-  font-family: var(--serif);
-  font-weight: 400;
+  font-family: var(--display);
+  font-weight: 700;
   font-optical-sizing: auto;
-  letter-spacing: -0.005em;
-  line-height: 1.1;
+  letter-spacing: 0;
+  line-height: 0.98;
   margin: 0;
   text-wrap: balance;
 }
@@ -98,9 +103,9 @@ p {
   padding: 0 var(--gutter);
 }
 
-/* Small mono label, like a note on a cut list */
+/* Short label */
 .tag {
-  font-family: var(--mono);
+  font-family: var(--sans);
   font-size: 0.8125rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -167,7 +172,7 @@ p {
 }
 
 .brand-name {
-  font-family: var(--serif);
+  font-family: var(--display);
   font-size: 1.3rem;
   letter-spacing: -0.01em;
   line-height: 1;
@@ -224,7 +229,7 @@ p {
 
 .menu-btn {
   display: none;
-  font-family: var(--mono);
+  font-family: var(--sans);
   font-size: 0.8rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -255,7 +260,7 @@ p {
   }
 
   .nav a {
-    font-family: var(--serif);
+    font-family: var(--display);
     font-size: 1.6rem;
     padding: 0.6rem 0;
     border-bottom: 1px solid var(--rule);
@@ -290,14 +295,15 @@ p {
 
 .intro-grid {
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
   gap: clamp(2rem, 5vw, 5rem);
-  align-items: end;
+  align-items: center;
 }
 
 .intro h1 {
-  font-size: clamp(2.3rem, 4.6vw, 3.9rem);
-  font-weight: 400;
+  font-size: clamp(3.2rem, 7.4vw, 6rem);
+  font-weight: 800;
+  font-weight: 700;
   line-height: 1.05;
 }
 
@@ -345,7 +351,7 @@ p {
 
 figcaption {
   margin-top: 0.6rem;
-  font-family: var(--mono);
+  font-family: var(--sans);
   font-size: 0.8125rem;
   color: var(--muted);
   display: flex;
@@ -473,7 +479,7 @@ figcaption b {
 }
 
 .tile-title {
-  font-family: var(--serif);
+  font-family: var(--display);
   font-size: 1.3rem;
   transition: color 0.2s;
 }
@@ -524,7 +530,7 @@ figcaption b {
 .steps li::before {
   counter-increment: step;
   content: counter(step, decimal-leading-zero);
-  font-family: var(--mono);
+  font-family: var(--sans);
   font-size: 0.85rem;
   color: var(--pencil);
   padding-top: 0.35rem;
@@ -584,8 +590,8 @@ figcaption b {
 }
 
 .cta h2 {
-  font-size: clamp(2.1rem, 4.2vw, 3.4rem);
-  font-weight: 400;
+  font-size: clamp(2.8rem, 6.4vw, 5.25rem);
+  font-weight: 800;
 }
 
 
@@ -595,7 +601,7 @@ figcaption b {
 }
 
 .big-mail {
-  font-family: var(--serif);
+  font-family: var(--display);
   font-size: clamp(1.35rem, 2.4vw, 1.9rem);
   text-decoration: none;
   border-bottom: 2px solid var(--pencil);
@@ -622,8 +628,8 @@ figcaption b {
 }
 
 .page-head h1 {
-  font-size: clamp(2.4rem, 5vw, 4rem);
-  font-weight: 400;
+  font-size: clamp(3.2rem, 8vw, 6rem);
+  font-weight: 800;
 }
 
 
@@ -660,7 +666,7 @@ figcaption b {
 }
 
 .tabs .count {
-  font-family: var(--mono);
+  font-family: var(--sans);
   font-size: 0.8125rem;
   margin-left: 0.35rem;
   color: var(--muted);
@@ -724,7 +730,7 @@ figcaption b {
 
 .video-grid p {
   margin-top: 0.6rem;
-  font-family: var(--serif);
+  font-family: var(--display);
   font-size: 1.1rem;
 }
 
@@ -762,7 +768,7 @@ figcaption b {
 }
 
 .lb-close {
-  font-family: var(--mono);
+  font-family: var(--sans);
   font-size: 0.8rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -899,7 +905,7 @@ figcaption b {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 1.25rem;
-  font-family: var(--mono);
+  font-family: var(--sans);
   font-size: 0.8125rem;
   color: var(--muted);
 }
@@ -919,7 +925,7 @@ figcaption b {
 }
 
 .price {
-  font-family: var(--mono);
+  font-family: var(--sans);
   font-size: 1.15rem;
   font-weight: 500;
   white-space: nowrap;
@@ -948,8 +954,7 @@ figcaption b {
 }
 
 .price-foot h2 {
-  font-size: clamp(1.9rem, 3.6vw, 2.8rem);
-  font-weight: 400;
+  font-size: clamp(2.4rem, 5vw, 3.8rem);
 }
 
 
@@ -999,7 +1004,7 @@ figcaption b {
 }
 
 .contact-mail {
-  font-family: var(--serif);
+  font-family: var(--display);
   font-size: clamp(1.8rem, 4.6vw, 3.6rem);
   line-height: 1.1;
   text-decoration: none;
@@ -1056,7 +1061,7 @@ figcaption b {
   margin-top: 2.5rem;
   padding-top: 1.25rem;
   border-top: 1px solid var(--rule);
-  font-family: var(--serif);
+  font-family: var(--display);
   font-size: 1.35rem;
   color: var(--walnut);
 }
@@ -1090,7 +1095,7 @@ figcaption b {
 }
 
 .foot-brand p:first-child {
-  font-family: var(--serif);
+  font-family: var(--display);
   font-size: 1.5rem;
   color: var(--paper);
   line-height: 1.1;
@@ -1128,7 +1133,7 @@ figcaption b {
   justify-content: space-between;
   gap: 1rem;
   flex-wrap: wrap;
-  font-family: var(--mono);
+  font-family: var(--sans);
   font-size: 0.8125rem;
   color: #8e938f;
 }
@@ -1206,4 +1211,218 @@ figcaption b {
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* ------------------------------------------------------------------
+   Type and colour pass: stencil display, paint-job colours
+------------------------------------------------------------------- */
+html {
+  scrollbar-color: var(--rule-strong) var(--paper);
+}
+
+::selection {
+  background: var(--mustard-soft);
+}
+
+:focus-visible {
+  outline-color: var(--slate);
+}
+
+.link {
+  background-size: 100% 2px;
+}
+
+.link:hover {
+  color: var(--slate);
+}
+
+.tag {
+  font-weight: 600;
+  letter-spacing: 0.07em;
+}
+
+.brand-name {
+  font-size: 1.55rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.nav a[aria-current='page']::after {
+  background: var(--mustard);
+  height: 3px;
+}
+
+.btn {
+  background: var(--slate);
+  font-weight: 600;
+}
+
+.btn:hover {
+  background: var(--slate-deep);
+}
+
+/* Project numbers read like the stencilled numerals on the growth charts */
+.tile-meta .tag,
+figcaption b {
+  font-family: var(--display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--slate);
+}
+
+figcaption {
+  font-size: 0.875rem;
+  align-items: baseline;
+}
+
+.tile-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.about h2,
+.section-head h2 {
+  font-size: clamp(2.4rem, 4.8vw, 3.8rem);
+}
+
+.principles {
+  border-top: 3px solid var(--ink);
+}
+
+.principles h3 {
+  font-size: 1.7rem;
+}
+
+/* Process: the built-in blue, numbered steps in bookshelf mustard */
+.process {
+  background: var(--slate);
+  color: #fff;
+}
+
+.process h2 {
+  font-size: clamp(2.6rem, 5vw, 4rem);
+  color: #fff;
+}
+
+.steps li,
+.steps li:last-child {
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.steps li {
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  align-items: start;
+}
+
+.steps li::before {
+  font-family: var(--display);
+  font-size: 3.4rem;
+  font-weight: 800;
+  line-height: 0.85;
+  color: var(--mustard);
+  padding-top: 0;
+}
+
+.steps h3 {
+  font-size: 2rem;
+  color: #fff;
+}
+
+.steps p {
+  color: #dbe4ec;
+}
+
+/* Call to action on mustard */
+.cta {
+  background: var(--mustard);
+  border-top: 0;
+}
+
+.cta p {
+  color: var(--ink);
+}
+
+.big-mail,
+.contact-mail {
+  font-family: var(--sans);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.big-mail {
+  border-bottom-color: var(--ink);
+}
+
+.big-mail:hover {
+  color: var(--slate-deep);
+}
+
+.contact-mail {
+  border-bottom-color: var(--mustard);
+  border-bottom-width: 4px;
+}
+
+.contact-mail:hover {
+  color: var(--slate);
+}
+
+.contact-help li::marker {
+  color: var(--slate);
+}
+
+.quote {
+  font-size: 1.7rem;
+  color: var(--slate);
+}
+
+.tabs button[aria-selected='true'] {
+  border-bottom-color: var(--mustard);
+  border-bottom-width: 3px;
+}
+
+.work-item:hover .tile-title,
+.mosaic .tile:hover .tile-title {
+  color: var(--slate);
+}
+
+.price-item h2 {
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+}
+
+.price {
+  font-family: var(--display);
+  font-size: 2rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.price small {
+  font-family: var(--sans);
+  font-weight: 600;
+}
+
+.price-list {
+  border-top: 3px solid var(--ink);
+}
+
+.lb-top h2 {
+  font-size: clamp(1.8rem, 3.6vw, 2.6rem);
+}
+
+.thumbs button[aria-current='true'] {
+  box-shadow: 0 3px 0 var(--mustard);
+}
+
+.foot-brand p:first-child {
+  font-size: 1.9rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.site-footer a:hover {
+  color: var(--mustard);
 }
