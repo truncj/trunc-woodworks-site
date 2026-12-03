@@ -38,7 +38,7 @@ const Footer: React.FC = () => {
 
         <div className="foot-base">
           <span>© {new Date().getFullYear()} Trunc Woodworks</span>
-          <span>Measure ten times, cut once.</span>
+          <span>@truncwoodworks</span>
         </div>
       </div>
     </footer>
