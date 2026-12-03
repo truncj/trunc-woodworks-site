@@ -8,11 +8,32 @@ export const BRAND_LOGO = {
 
 export const HERO_IMAGE_URL = 'images/catalog/hero.jpeg';
 
+export const CONTACT_EMAIL = 'joe@truncale.dev';
+
+// Every email link on the site opens the same short brief: the four things
+// that help Joe give a real answer (the same list as the Contact page).
+const PROJECT_BRIEF = [
+  'A photo of the space it is going in (attach it here):',
+  '',
+  'Rough measurements (a tape measure is fine):',
+  '',
+  "What it needs to do, and who's going to climb on it:",
+  '',
+  'A wood or finish you like, if you already know:',
+  '',
+].join('\n');
+
+/** A mailto link with the subject filled in and the project brief as the body. */
+export const projectMailto = (subject = 'A project idea') =>
+  `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(PROJECT_BRIEF)}`;
+
+export const PROJECT_MAILTO = projectMailto();
+
 export const SOCIAL_LINKS = {
   instagram: 'https://instagram.com/truncwoodworks',
   tiktok: 'https://tiktok.com/@truncwoodworks',
   youtube: 'https://youtube.com/@truncwoodworks',
-  email: 'mailto:joe@truncale.dev'
+  email: PROJECT_MAILTO
 };
 
 export const CATALOG_ITEMS: CatalogItem[] = [
@@ -22,7 +43,8 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     basePrice: '$450+',
     description: 'Sturdy, handcrafted benches for entryways, dining tables, or mudrooms. Built to handle daily life.',
     features: ['Solid hardwood construction', 'Custom lengths', 'Optional storage underneath'],
-    imageUrl: 'images/catalog/entryway_bench.jpeg'
+    imageUrl: 'images/catalog/entryway_bench.jpeg',
+    projectId: 'bench'
   },
   {
     id: '2',
@@ -30,15 +52,17 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     basePrice: '$600+',
     description: 'Floor-to-ceiling or floating wall-mounted units designed to showcase your library perfectly.',
     features: ['Adjustable shelving', 'Built-in options available', 'Crown molding details'],
-    imageUrl: 'images/catalog/bookshelf.jpeg'
+    imageUrl: 'images/catalog/bookshelf.jpeg',
+    projectId: 'bookshelf'
   },
   {
     id: '3',
     name: 'Personalized Wooden Growth Charts',
-    basePrice: '$120',
+    basePrice: '$120+',
     description: 'Heirloom quality rulers to track your little one’s height. Moves with you, unlike marks on a doorframe.',
     features: ['Custom name engraving', 'Variety of stains', 'Easy wall mounting'],
-    imageUrl: 'images/catalog/growth_chart.jpeg'
+    imageUrl: 'images/catalog/growth_chart.jpeg',
+    projectId: 'growth_chart'
   },
   {
     id: '4',
@@ -46,7 +70,8 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     basePrice: '$850+',
     description: 'Montessori-inspired open wardrobes that encourage independence and keep clothes organized.',
     features: ['Accessible height', 'Solid wood joinery', 'Safety rounded corners'],
-    imageUrl: 'images/catalog/kids_wardrobe.jpeg'
+    imageUrl: 'images/catalog/kids_wardrobe.jpeg',
+    projectId: 'kids_wardrobe'
   },
   {
     id: '5',
@@ -54,39 +79,44 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     basePrice: '$350+',
     description: 'Durable, low-profile tables perfect for trains, legos, drawing, and imaginative play.',
     features: ['Easy-clean finish', 'Storage bins included', 'Rounded edges for safety'],
-    imageUrl: 'images/catalog/play_table.jpeg'
+    imageUrl: 'images/catalog/play_table.jpeg',
+    projectId: 'play_table'
   },
   {
     id: '6',
     name: 'Toy Storage Units',
     basePrice: '$400+',
     description: 'Stylish organization solutions that look beautiful in your living room while hiding the clutter.',
-    features: ['Deep storage cubbies', 'Soft-close lids', 'Modern aesthetic'],
-    imageUrl: 'images/catalog/toy_storage.jpeg'
+    features: ['Deep storage cubbies', 'Modern aesthetic'],
+    imageUrl: 'images/catalog/toy_storage.jpeg',
+    projectId: 'toy_storage'
   },
   {
     id: '7',
     name: 'Custom Baby Gates',
     basePrice: '$250+',
     description: 'Safety without sacrificing style. Secure, custom-fit gates that match your home’s woodwork.',
-    features: ['Secure latching', 'Matches stair banisters', 'No-trip threshold'],
-    imageUrl: 'images/catalog/baby_gate.jpeg'
+    features: ['Secure latching', 'Matches stair banisters'],
+    imageUrl: 'images/catalog/baby_gate.jpeg',
+    projectId: 'baby_gate'
   },
   {
     id: '8',
     name: 'Furniture-Style Dog Crates',
     basePrice: '$900+',
     description: 'A cozy den for your pet that doubles as a functional end table or media console.',
-    features: ['Chew-resistant bars', 'Removable tray', 'Integrates with decor'],
-    imageUrl: 'images/catalog/dog_crate.jpeg'
+    features: ['Removable tray', 'Integrates with decor'],
+    imageUrl: 'images/catalog/dog_crate.jpeg',
+    projectId: 'dog_crate'
   },
   {
     id: '9',
     name: 'Custom Picture Frames',
     basePrice: '$80+',
     description: 'Showcase your memories with handcrafted frames made from premium hardwoods to match your decor.',
-    features: ['Custom sizing', 'Museum-quality glass options', 'Various wood species available'],
-    imageUrl: 'images/catalog/picture_frame.jpeg'
+    features: ['Custom sizing', 'Various wood species available'],
+    imageUrl: 'images/catalog/picture_frame.jpeg',
+    projectId: 'picture_frame'
   },
   {
     id: '10',
@@ -94,7 +124,8 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     basePrice: '$65+',
     description: 'Upgrade your kitchen or built-ins with custom-made doors. Shaker, slab, or raised panel styles available.',
     features: ['Exact sizing', 'Hinge boring available', 'Paint-grade or stain-grade'],
-    imageUrl: 'images/catalog/cabinet_doors.jpeg'
+    imageUrl: 'images/catalog/cabinet_doors.jpeg',
+    projectId: 'cabinet_doors'
   }
 ];
 
@@ -102,7 +133,7 @@ export const GALLERY_PROJECTS: Project[] = [
   {
     id: 'bench',
     title: 'Bench',
-    description: 'Custom handcrafted bench.',
+    description: 'Entryway bench with open cubbies for shoes, sized to the wall it lives against.',
     category: 'furniture',
     imageUrl: 'images/portfolio/bench/bench.jpeg',
     priority: 10,
@@ -120,7 +151,7 @@ export const GALLERY_PROJECTS: Project[] = [
   {
     id: 'toy_storage',
     title: 'Toy Storage',
-    description: 'Elegant toy storage solution.',
+    description: 'A pair of toy bins painted to match the built-ins. Low enough for small hands, big enough for the mess.',
     category: 'furniture',
     imageUrl: 'images/portfolio/toy_storage/toy_storage.jpeg',
     priority: 20,
@@ -130,7 +161,7 @@ export const GALLERY_PROJECTS: Project[] = [
   {
     id: 'mantle',
     title: 'Mantle',
-    description: 'Custom wood mantlepiece.',
+    description: 'A thick wood mantle to warm up a long brick fireplace.',
     category: 'decor',
     imageUrl: 'images/portfolio/mantle/mantle.jpeg',
     priority: 30,
@@ -149,7 +180,7 @@ export const GALLERY_PROJECTS: Project[] = [
   {
     id: 'floating_shelves',
     title: 'Floating Shelves',
-    description: 'Modern floating shelves.',
+    description: 'Floating shelves over a low bench, with room underneath for bins.',
     category: 'decor',
     imageUrl: 'images/portfolio/floating_shelves/floating_shelves.jpeg',
     priority: 40,
@@ -163,7 +194,7 @@ export const GALLERY_PROJECTS: Project[] = [
   {
     id: 'workshop_table',
     title: 'Workshop Table',
-    description: 'Heavy-duty workshop table.',
+    description: 'The table saw station the whole shop works around. Outfeed on both sides, storage below, and casters so it can move.',
     category: 'furniture',
     imageUrl: 'images/portfolio/workshop_table/workshop_table.jpeg',
     priority: 50,
@@ -186,7 +217,7 @@ export const GALLERY_PROJECTS: Project[] = [
   {
     id: 'bookshelf',
     title: 'Bookshelf',
-    description: 'Custom wooden bookshelf.',
+    description: "A small, sturdy bookshelf for a kid's room, painted mustard yellow.",
     category: 'furniture',
     imageUrl: 'images/portfolio/bookshelf/bookshelf.jpeg',
     priority: 11,
@@ -197,7 +228,7 @@ export const GALLERY_PROJECTS: Project[] = [
   {
     id: 'router_table',
     title: 'Router Table',
-    description: 'Precision router table.',
+    description: 'Router table cabinet with a drawer for every bit and locking casters.',
     category: 'furniture',
     imageUrl: 'images/portfolio/router_table/router_table.jpeg',
     priority: 70,
@@ -221,7 +252,7 @@ export const GALLERY_PROJECTS: Project[] = [
   {
     id: 'picture_frame',
     title: 'Picture Frame',
-    description: 'Handmade picture frames.',
+    description: 'Hardwood frame with a wide mat. This one holds a record.',
     category: 'decor',
     imageUrl: 'images/portfolio/picture_frame/picture_frame.jpeg',
     priority: 80,
@@ -236,7 +267,7 @@ export const GALLERY_PROJECTS: Project[] = [
   {
     id: 'dog_crate',
     title: 'Dog Crate',
-    description: 'Furniture-style dog crate.',
+    description: "A crate that doubles as an end table, so the dog gets a den and the living room doesn't get a kennel.",
     category: 'furniture',
     imageUrl: 'images/portfolio/dog_crate/dog_crate.jpeg',
     priority: 8,
@@ -264,7 +295,7 @@ export const GALLERY_PROJECTS: Project[] = [
   {
     id: 'play_table',
     title: 'Play Table',
-    description: 'Kids play table.',
+    description: 'Train table for the playroom, with bins underneath for the track.',
     category: 'furniture',
     imageUrl: 'images/portfolio/play_table/play_table.jpeg',
     priority: 100,
@@ -280,7 +311,7 @@ export const GALLERY_PROJECTS: Project[] = [
   {
     id: 'plant_stand',
     title: 'Plant Stand',
-    description: 'Wooden plant stand.',
+    description: 'Simple splayed-leg stand that lifts a big pot off the floor.',
     category: 'decor',
     imageUrl: 'images/portfolio/plant_stand/plant_stand.jpeg',
     priority: 110,
@@ -291,7 +322,7 @@ export const GALLERY_PROJECTS: Project[] = [
   {
     id: 'cabinet_doors',
     title: 'Cabinet Doors',
-    description: 'Custom cabinet doors.',
+    description: 'New doors for a wall of built-ins, painted blue.',
     category: 'furniture',
     imageUrl: 'images/portfolio/cabinet_doors/cabinet_doors.jpeg',
     priority: 120,
@@ -305,7 +336,7 @@ export const GALLERY_PROJECTS: Project[] = [
   {
     id: 'growth_chart',
     title: 'Growth Chart',
-    description: 'Wooden growth chart.',
+    description: 'A giant ruler for the wall. Unlike a doorframe, the pencil marks come with you when you move.',
     category: 'decor',
     imageUrl: 'images/portfolio/growth_chart/growth_chart.jpeg',
     priority: 9,
@@ -324,7 +355,7 @@ export const GALLERY_PROJECTS: Project[] = [
   {
     id: 'kids_wardrobe',
     title: 'Kids Wardrobe',
-    description: 'Montessori style wardrobe.',
+    description: 'An open dress-up wardrobe at kid height, so costumes come out (and, in theory, go back) without a grown-up.',
     category: 'furniture',
     imageUrl: 'images/portfolio/kids_wardrobe/kids_wardrobe.jpeg',
     priority: 1,
@@ -339,7 +370,7 @@ export const GALLERY_PROJECTS: Project[] = [
   {
     id: 'baby_gate',
     title: 'Baby Gate',
-    description: 'Custom safety baby gate.',
+    description: 'A gate built to match the stair spindles, so the top of the stairs still looks like the rest of the house.',
     category: 'furniture',
     imageUrl: 'images/portfolio/baby_gate/baby_gate.jpeg',
     priority: 101,
@@ -350,7 +381,6 @@ export const GALLERY_PROJECTS: Project[] = [
   },
 ];
 
-// Mock TikTok IDs for embedding. In a real scenario, these would be real video IDs.
 export const TIKTOK_VIDEOS: TikTokVideo[] = [
   { id: '1', embedUrl: '7492063509136608554', description: 'Custom Children\'s Costume Wardrobe' },
   { id: '2', embedUrl: '7493604143953759534', description: 'Router Table Cabinet Build' },

@@ -1,25 +1,1788 @@
-/* Global Styles & Reset */
+/* ------------------------------------------------------------------
+   Trunc Woodworks: floor plan.
+   The site is drawn like a house plan. Thick ink walls divide rooms,
+   each piece sits in the room it was built for, and red marks number
+   the work the way callouts number items on a drawing.
+------------------------------------------------------------------- */
+
+:root {
+  --ink: #16181a;
+  --ink-soft: #3d4246;
+  --muted: #5c6268;
+  --paper: #ffffff;
+  --wash: #f4f5f6;
+  --rule: #dde0e3;
+  --mark: #c13a29;
+  --mark-deep: #9e2d1f;
+
+  --wall: 8px;
+  --outer-wall: 12px;
+
+  --font: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --narrow: 'wdth' 76;
+  --tight: 'wdth' 84;
+
+  --gutter: clamp(1rem, 4vw, 3.5rem);
+  --max: 1320px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scrollbar-color: #b9bec3 var(--paper);
+}
+
 body {
   margin: 0;
-  font-family: 'Inter', sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 1.0625rem;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Custom scrollbar for a sleeker look */
-::-webkit-scrollbar {
-  width: 8px;
+img {
+  display: block;
+  max-width: 100%;
 }
 
-::-webkit-scrollbar-track {
-  background: #f7f3ef; 
+a {
+  color: inherit;
 }
 
-::-webkit-scrollbar-thumb {
-  background: #a67c52; 
-  border-radius: 4px;
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: #8c6242; 
+::selection {
+  background: #f6d3cd;
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--mark);
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 800;
+  font-variation-settings: var(--tight);
+  letter-spacing: -0.01em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  font-variation-settings: 'wdth' 72;
+}
+
+dd {
+  text-wrap: pretty;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.wrap {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding-left: var(--gutter);
+  padding-right: var(--gutter);
+}
+
+.link {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  font-weight: 600;
+}
+
+.link:hover {
+  color: var(--mark);
+}
+
+.btn {
+  display: inline-block;
+  background: var(--mark);
+  color: #fff;
+  padding: 0.9rem 1.35rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+
+.btn:hover {
+  background: var(--mark-deep);
+}
+
+/* Numbered callout, like the marks on a drawing */
+.pin {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.6rem;
+  height: 1.6rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--mark);
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* Room labels: condensed caps, the way rooms are named on a plan */
+.room-name,
+.legend dt,
+.title-block dt,
+.schedule th {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-variation-settings: var(--narrow);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+/* ------------------------------------------------------------------
+   Header
+------------------------------------------------------------------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+}
+
+.site-header .wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 68px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  text-decoration: none;
+}
+
+.brand img {
+  width: 40px;
+  height: 40px;
+}
+
+.brand-name {
+  font-size: 1.15rem;
+  font-weight: 800;
+  font-variation-settings: 'wdth' 112;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.nav {
+  display: flex;
+  gap: 2rem;
+  align-items: center;
+}
+
+.nav a {
+  text-decoration: none;
+  font-size: 0.98rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+  padding: 0.3rem 0;
+}
+
+.nav a:hover,
+.nav a[aria-current='page'] {
+  color: var(--ink);
+}
+
+.nav a[aria-current='page'] {
+  box-shadow: inset 0 -3px 0 var(--ink);
+}
+
+.nav .nav-cta {
+  color: var(--mark);
+  font-weight: 700;
+}
+
+.nav .nav-cta:hover {
+  color: var(--mark-deep);
+}
+
+.nav .nav-cta[aria-current='page'] {
+  box-shadow: inset 0 -3px 0 var(--mark);
+}
+
+.menu-btn {
+  display: none;
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-variation-settings: var(--narrow);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  padding: 0.6rem 0;
+}
+
+@media (max-width: 760px) {
+  .menu-btn {
+    display: block;
+  }
+
+  .nav {
+    display: none;
+    position: absolute;
+    top: 68px;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    background: var(--paper);
+    border-bottom: var(--wall) solid var(--ink);
+    padding: 0.25rem var(--gutter) 1rem;
+  }
+
+  .nav.open {
+    display: flex;
+  }
+
+  .nav a {
+    font-size: 1.6rem;
+    font-weight: 800;
+    font-variation-settings: var(--tight);
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--rule);
+    color: var(--ink);
+  }
+
+  .nav a[aria-current='page'],
+  .nav .nav-cta[aria-current='page'] {
+    box-shadow: none;
+    color: var(--mark);
+  }
+}
+
+/* ------------------------------------------------------------------
+   The plan: rooms separated by walls (the grid gap shows the ink)
+------------------------------------------------------------------- */
+.plan {
+  display: grid;
+  gap: var(--wall);
+  background: var(--ink);
+  border: var(--outer-wall) solid var(--ink);
+}
+
+.room {
+  position: relative;
+  background: var(--paper);
+  padding: clamp(1rem, 1.8vw, 1.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  text-decoration: none;
+  min-width: 0;
+}
+
+.room .photo {
+  position: relative;
+  display: block;
+  margin-bottom: 0.6rem;
+  border: 1px solid var(--ink);
+  overflow: hidden;
+}
+
+.room .photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.room .photo .pin {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+}
+
+a.room:hover .photo img,
+button.room:hover .photo img {
+  transform: scale(1.03);
+}
+
+a.room:hover .room-name,
+button.room:hover .room-name {
+  color: var(--mark);
+}
+
+.room-note {
+  font-size: 0.98rem;
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+
+.room-meta {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+/* Home plan layout */
+.plan-wrap {
+  padding-top: clamp(1rem, 3vw, 2rem);
+  padding-bottom: clamp(3rem, 7vw, 6rem);
+}
+
+.plan-wrap .plan {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-areas:
+    'hall hall hall hall living living living living living kitchen kitchen kitchen'
+    'stairs stairs stairs stairs stairs kids kids kids kids play play play';
+}
+
+.hall { grid-area: hall; }
+.living { grid-area: living; }
+.kitchen { grid-area: kitchen; }
+.stairs { grid-area: stairs; }
+.kids { grid-area: kids; }
+.play { grid-area: play; }
+
+.hall .photo { aspect-ratio: 4 / 3; }
+.kitchen .photo { aspect-ratio: 4 / 5; }
+.stairs .photo { aspect-ratio: 16 / 10; }
+.kids .photo { aspect-ratio: 4 / 3; }
+.play .photo { aspect-ratio: 4 / 3; }
+
+.living {
+  justify-content: center;
+  padding: clamp(1.5rem, 3.5vw, 3rem);
+}
+
+.living h1 {
+  font-size: clamp(2.6rem, 5.4vw, 4.75rem);
+  font-variation-settings: 'wdth' 80;
+}
+
+.lede {
+  margin-top: 1.25rem;
+  max-width: 34rem;
+  font-size: 1.1rem;
+  color: var(--ink-soft);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.75rem;
+  margin-top: 1.75rem;
+}
+
+.living-name {
+  position: absolute;
+  left: clamp(1.5rem, 3.5vw, 3rem);
+  bottom: 1rem;
+  color: var(--muted);
+}
+
+/* A door: the opening in the living room's bottom wall, leaf and swing */
+.living::after {
+  content: '';
+  position: absolute;
+  right: 1.5rem;
+  bottom: calc(-1 * var(--wall));
+  width: 64px;
+  height: var(--wall);
+  background: var(--paper);
+}
+
+.living::before {
+  content: '';
+  position: absolute;
+  right: 1.5rem;
+  bottom: 0;
+  width: 64px;
+  height: 64px;
+  border-top: 1.5px solid var(--ink);
+  border-left: 1.5px solid var(--ink);
+  border-right: 2px solid var(--ink);
+  border-top-left-radius: 100% 100%;
+  pointer-events: none;
+}
+
+@media (max-width: 980px) {
+  .plan-wrap .plan {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'living living'
+      'hall kitchen'
+      'stairs stairs'
+      'kids play';
+  }
+
+  .kitchen .photo { aspect-ratio: 4 / 3; }
+  .living { padding-bottom: 3.5rem; }
+}
+
+@media (max-width: 560px) {
+  .plan-wrap .plan {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'living' 'hall' 'kitchen' 'stairs' 'kids' 'play';
+  }
+
+  :root {
+    --wall: 6px;
+    --outer-wall: 8px;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Home sections
+------------------------------------------------------------------- */
+.about {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 2rem clamp(2rem, 6vw, 6rem);
+  padding-bottom: clamp(3rem, 7vw, 6rem);
+}
+
+.about-copy {
+  color: var(--ink-soft);
+  font-size: 1.1rem;
+  max-width: 36rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.legend {
+  grid-column: 1 / -1;
+  margin: 1rem 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: var(--wall) solid var(--ink);
+  gap: var(--wall);
+  background: var(--ink);
+}
+
+.legend > div {
+  background: var(--paper);
+  padding: 1.25rem 1.4rem 1.4rem;
+}
+
+.legend dd {
+  margin: 0.5rem 0 0;
+  color: var(--ink-soft);
+}
+
+.process {
+  padding-bottom: clamp(3rem, 7vw, 6rem);
+}
+
+.steps {
+  list-style: none;
+  margin: 2rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2.5rem;
+}
+
+.steps li {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+  padding-top: 1.25rem;
+  border-top: 2px solid var(--ink);
+}
+
+.steps .pin {
+  justify-self: start;
+}
+
+.steps h3 {
+  font-size: 1.6rem;
+}
+
+.steps p {
+  color: var(--ink-soft);
+}
+
+.shop {
+  padding-bottom: clamp(3rem, 7vw, 6rem);
+}
+
+.shop-strip {
+  --edge: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter)));
+  display: flex;
+  gap: var(--wall);
+  overflow-x: auto;
+  margin-top: 1.75rem;
+  padding: 0 var(--edge) 1rem;
+  scroll-padding-inline: var(--edge);
+  scroll-snap-type: x proximity;
+}
+
+.shop-strip figure {
+  margin: 0;
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+}
+
+.shop-strip img {
+  height: clamp(220px, 28vw, 320px);
+  width: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border: 1px solid var(--ink);
+}
+
+.shop-strip figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.cta {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 1.5rem 4rem;
+  align-items: end;
+  border: var(--outer-wall) solid var(--ink);
+  padding: clamp(1.75rem, 4vw, 3.5rem);
+  margin-bottom: clamp(3rem, 7vw, 6rem);
+}
+
+.cta h2 {
+  font-size: clamp(2.2rem, 5vw, 4rem);
+}
+
+.cta p {
+  color: var(--ink-soft);
+  margin-bottom: 1.25rem;
+}
+
+.mail {
+  font-size: clamp(1.25rem, 2.2vw, 1.7rem);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--mark);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+  word-break: break-word;
+}
+
+.mail:hover {
+  color: var(--mark);
+}
+
+/* ------------------------------------------------------------------
+   Home, at full strength: the plan's walls, marks and red carried
+   through every section instead of only the first screen.
+------------------------------------------------------------------- */
+.plan-wrap .plan {
+  border-width: 16px;
+  gap: 10px;
+}
+
+.living h1 {
+  font-size: clamp(3rem, 6.8vw, 6rem);
+  font-weight: 800;
+  font-variation-settings: 'wdth' 70;
+  letter-spacing: -0.015em;
+  line-height: 0.92;
+}
+
+.plan-wrap .room-name {
+  font-size: 0.9rem;
+}
+
+.plan-wrap .photo .pin {
+  min-width: 2.1rem;
+  height: 2.1rem;
+  font-size: 1rem;
+}
+
+/* The three promises: plain notes beside the about copy, like a drawing's notes */
+.about .legend {
+  grid-column: 2;
+  margin: 0.5rem 0 0;
+  display: block;
+  border: 0;
+  background: none;
+  max-width: 36rem;
+}
+
+.about .legend > div {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: 0.35rem 1.25rem;
+  padding: 1rem 0;
+  border-top: 2px solid var(--ink);
+  background: none;
+}
+
+.about .legend > div:last-child {
+  border-bottom: 2px solid var(--ink);
+}
+
+.about .legend dt {
+  color: var(--ink);
+  padding-top: 0.2rem;
+}
+
+.about .legend dd {
+  margin: 0;
+}
+
+/* The process as one dimension line: three marks along a single run */
+.process .steps {
+  position: relative;
+  gap: clamp(1.5rem, 3vw, 3rem);
+}
+
+.process .steps::before,
+.process .steps::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+
+.process .steps::before {
+  left: 0;
+  right: 0;
+  top: 1.625rem;
+  border-top: 2px solid var(--ink);
+}
+
+.process .steps::after {
+  left: 0;
+  right: 0;
+  top: calc(1.625rem - 11px);
+  height: 24px;
+  border-left: 2px solid var(--ink);
+  border-right: 2px solid var(--ink);
+}
+
+.process .steps li {
+  position: relative;
+  z-index: 1;
+  border-top: 0;
+  padding: 0;
+  gap: 1rem;
+}
+
+.process .steps .pin {
+  min-width: 3.25rem;
+  height: 3.25rem;
+  font-size: 1.5rem;
+  font-variation-settings: var(--tight);
+  margin-left: 1.25rem;
+  outline: 10px solid var(--paper);
+}
+
+.process .steps h3 {
+  font-size: clamp(1.6rem, 2.4vw, 2.1rem);
+}
+
+.process .steps p a {
+  color: var(--ink);
+  text-decoration-color: var(--mark);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  .about .legend {
+    grid-column: 1;
+  }
+
+  .process .steps::before {
+    left: 1.625rem;
+    right: auto;
+    top: 0;
+    bottom: 0;
+    border-top: 0;
+    border-left: 2px solid var(--ink);
+  }
+
+  .process .steps::after {
+    left: calc(1.625rem - 11px);
+    width: 24px;
+    right: auto;
+    top: 0;
+    bottom: 0;
+    height: auto;
+    border: 0;
+    border-top: 2px solid var(--ink);
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .process .steps li {
+    padding: 1rem 0 0.5rem 4.75rem;
+    min-height: 3.25rem;
+  }
+
+  .process .steps .pin {
+    position: absolute;
+    left: 0;
+    top: 1rem;
+    margin: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .about .legend > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The shop is the basement: an ink band under the house */
+.shop {
+  background: var(--ink);
+  color: var(--paper);
+  padding-top: clamp(3rem, 6vw, 5rem);
+  padding-bottom: clamp(2.5rem, 5vw, 4rem);
+  margin-bottom: clamp(3rem, 7vw, 6rem);
+}
+
+.shop h2 {
+  font-size: clamp(2.4rem, 5vw, 4.25rem);
+  font-variation-settings: 'wdth' 72;
+}
+
+.shop-strip:focus-visible {
+  outline-color: #fff;
+  outline-offset: -4px;
+}
+
+.shop-item {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+  color: inherit;
+  text-decoration: none;
+}
+
+.shop-item figure {
+  margin: 0;
+}
+
+a.shop-item:hover figcaption {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+a.shop-item:hover img {
+  opacity: 0.88;
+}
+
+.shop-strip {
+  scrollbar-color: #5c6268 var(--ink);
+}
+
+.shop-strip img {
+  border-color: var(--paper);
+  height: clamp(240px, 30vw, 380px);
+}
+
+.shop-strip figcaption {
+  color: #c9ced2;
+}
+
+/* The call to action is the one room painted in the mark colour */
+.cta-home {
+  background: var(--mark);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+.cta-home h2 {
+  font-size: clamp(2.6rem, 6.4vw, 5.5rem);
+  font-variation-settings: 'wdth' 72;
+  line-height: 0.92;
+}
+
+.cta-home p {
+  color: #fff;
+}
+
+.cta-home .mail {
+  text-decoration-color: #fff;
+}
+
+.cta-home .mail:hover {
+  color: var(--ink);
+}
+
+.cta-home :focus-visible {
+  outline-color: #fff;
+}
+
+.cta-home p + p {
+  margin-top: -0.5rem;
+}
+
+.mail-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+.mail-row .mail {
+  display: inline-block;
+  padding-block: 0.4rem;
+}
+
+.copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.5rem 0.9rem;
+  border: 2px solid currentColor;
+  font-size: 0.9rem;
+  font-weight: 700;
+  transition: background 0.15s, color 0.15s;
+}
+
+.cta-home .copy-btn:hover {
+  background: #fff;
+  color: var(--mark-deep);
+}
+
+/* Bigger tap targets for the small text links */
+.actions .link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.menu-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.6rem 0.25rem;
+}
+
+/* The living room label sits clear of the buttons, by the door */
+.living {
+  padding-bottom: clamp(4rem, 6vw, 5rem);
+}
+
+/* Desktop: the living room runs across the front of the plan, headline at
+   top left where the eye starts, and the rooms below keep their photos'
+   natural shape: two wide rooms, then three. */
+@media (min-width: 981px) {
+  .plan-wrap .plan {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-areas:
+      'living living living living living living'
+      'hall hall hall stairs stairs stairs'
+      'kitchen kitchen kids kids play play';
+  }
+
+  .plan-wrap .hall .photo,
+  .plan-wrap .stairs .photo {
+    aspect-ratio: 3 / 2;
+  }
+
+  .plan-wrap .kitchen .photo,
+  .plan-wrap .kids .photo,
+  .plan-wrap .play .photo {
+    aspect-ratio: 4 / 3;
+  }
+
+  .plan-wrap .living {
+    display: grid;
+    grid-template-columns: minmax(0, 8fr) minmax(0, 5fr);
+    column-gap: clamp(2rem, 5vw, 5rem);
+    align-items: end;
+    padding: clamp(2rem, 4vw, 3.5rem) clamp(1.5rem, 3.5vw, 3rem) 4.5rem;
+  }
+
+  .plan-wrap .living h1 {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    align-self: end;
+    font-size: clamp(3rem, 5.8vw, 5.4rem);
+  }
+
+  .plan-wrap .living .lede {
+    grid-column: 2;
+    grid-row: 1;
+    margin-top: 0;
+  }
+
+  .plan-wrap .living .actions {
+    grid-column: 2;
+    grid-row: 2;
+    margin-top: 1.5rem;
+  }
+}
+
+/* Phones: the plan stays a plan. Two rooms of real work sit above the
+   living room, so the first screen shows photos as well as words. */
+@media (max-width: 560px) {
+  .plan-wrap .plan {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'hall kitchen'
+      'living living'
+      'stairs stairs'
+      'kids play';
+  }
+
+  .plan-wrap .room {
+    padding: 0.75rem;
+  }
+
+  .plan-wrap .living {
+    padding: 1.5rem 1.25rem 4rem;
+  }
+
+  .plan-wrap .room-note {
+    font-size: 0.85rem;
+  }
+
+  .plan-wrap .photo {
+    margin-bottom: 0.4rem;
+  }
+
+  .hall .photo,
+  .kitchen .photo {
+    aspect-ratio: 1 / 1;
+  }
+
+  .living .lede {
+    font-size: 1rem;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Inner pages
+------------------------------------------------------------------- */
+.page-head {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 1rem 4rem;
+  align-items: end;
+  padding-top: clamp(2.5rem, 6vw, 4.5rem);
+  padding-bottom: 2rem;
+}
+
+.page-head h1 {
+  font-size: clamp(2.8rem, 7vw, 5.5rem);
+  font-variation-settings: 'wdth' 80;
+}
+
+.page-head p {
+  color: var(--ink-soft);
+  max-width: 32rem;
+}
+
+/* Work */
+.tabs {
+  display: flex;
+  gap: 2rem;
+  margin-bottom: 1.5rem;
+}
+
+.tabs button {
+  min-height: 44px;
+  padding: 0.5rem 0;
+  font-weight: 600;
+  color: var(--muted);
+  box-shadow: inset 0 -3px 0 transparent;
+}
+
+.tabs button[aria-pressed='true'] {
+  color: var(--ink);
+  box-shadow: inset 0 -3px 0 var(--ink);
+}
+
+.tabs button:hover {
+  color: var(--ink);
+}
+
+.count {
+  color: var(--mark);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Three across, with a wide room twice in every ten so rows always fill
+   and the reading order matches the priority order. */
+.work-plan {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: clamp(3rem, 7vw, 6rem);
+}
+
+.work-room .photo {
+  aspect-ratio: 4 / 3;
+  flex: 1 0 auto;
+}
+
+.work-room .photo img {
+  position: absolute;
+  inset: 0;
+}
+
+.work-room:nth-child(10n + 1),
+.work-room:nth-child(10n + 7) {
+  grid-column: span 2;
+}
+
+.work-room:nth-child(10n + 1) .photo,
+.work-room:nth-child(10n + 7) .photo {
+  aspect-ratio: 16 / 9;
+}
+
+@media (max-width: 900px) {
+  .work-plan {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .work-room:nth-child(10n + 7) {
+    grid-column: auto;
+  }
+
+  .work-room:nth-child(10n + 7) .photo {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+@media (max-width: 560px) {
+  .work-plan {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .work-room:nth-child(10n + 1) {
+    grid-column: auto;
+  }
+
+  .work-room:nth-child(10n + 1) .photo {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+.video-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: clamp(3rem, 7vw, 6rem);
+}
+
+.video-grid .frame {
+  aspect-ratio: 9 / 16;
+  background: var(--ink);
+  position: relative;
+}
+
+.video-grid iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.video-grid p {
+  margin-top: 0.6rem;
+  font-weight: 600;
+}
+
+.video-grid .link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.92rem;
+}
+
+/* Lightbox */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: var(--paper);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  border: var(--outer-wall) solid var(--ink);
+}
+
+.lb-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem var(--gutter);
+  border-bottom: var(--wall) solid var(--ink);
+}
+
+.lb-title {
+  min-width: 0;
+}
+
+.lb-top h2 {
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+}
+
+.lb-count {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.lb-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 0.5rem 0.25rem;
+  flex: 0 0 auto;
+}
+
+.lb-close:hover {
+  color: var(--mark);
+}
+
+.lb-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem var(--gutter);
+  min-height: 0;
+  min-width: 0;
+  background: var(--wash);
+  touch-action: pan-y;
+}
+
+.lb-stage img {
+  max-height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.lb-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+}
+
+.lb-nav:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.lb-prev { left: var(--gutter); }
+.lb-next { right: var(--gutter); }
+
+.lb-bottom {
+  min-width: 0;
+  padding: 1rem var(--gutter) 1.25rem;
+  border-top: var(--wall) solid var(--ink);
+}
+
+.lb-bottom p {
+  color: var(--ink-soft);
+  max-width: 46rem;
+  margin-bottom: 0.4rem;
+}
+
+.lb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.lb-actions .link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+.thumbs {
+  display: flex;
+  gap: 0.4rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.thumbs::-webkit-scrollbar {
+  display: none;
+}
+
+.thumbs button {
+  flex: 0 0 auto;
+  width: 56px;
+  height: 56px;
+  opacity: 0.5;
+  border: 2px solid transparent;
+  transition: opacity 0.15s;
+}
+
+.thumbs button img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.thumbs button:hover {
+  opacity: 0.85;
+}
+
+.thumbs button[aria-current='true'] {
+  opacity: 1;
+  border-color: var(--mark);
+}
+
+/* Price list as a drawing schedule */
+.schedule {
+  width: 100%;
+  border-collapse: collapse;
+  border: var(--outer-wall) solid var(--ink);
+  margin-bottom: clamp(3rem, 7vw, 5rem);
+}
+
+.schedule th {
+  text-align: left;
+  padding: 0.8rem 1rem;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.schedule td {
+  padding: 1.1rem 1rem;
+  border-top: 2px solid var(--ink);
+  vertical-align: top;
+}
+
+.schedule td + td,
+.schedule th + th {
+  border-left: 1px solid var(--rule);
+}
+
+.schedule th + th {
+  border-left-color: #3a3f44;
+}
+
+.c-item {
+  width: 40%;
+}
+
+.item {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.item-photo {
+  flex: 0 0 auto;
+}
+
+.item img {
+  display: block;
+  width: 112px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: 1px solid var(--ink);
+  transition: opacity 0.15s;
+}
+
+a.item-photo:hover img {
+  opacity: 0.85;
+}
+
+.item-name {
+  display: grid;
+  gap: 0.2rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.item-photos {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.item-name:hover strong {
+  color: var(--mark);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.item span {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+
+.item strong {
+  font-size: 1.3rem;
+  font-weight: 800;
+  font-variation-settings: var(--tight);
+  line-height: 1.05;
+}
+
+.item .link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  font-size: 0.92rem;
+}
+
+.c-notes p {
+  color: var(--ink-soft);
+}
+
+.c-notes ul {
+  margin: 0.6rem 0 0;
+  padding-left: 1.1rem;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.c-notes li::marker {
+  color: var(--mark);
+}
+
+.c-price {
+  width: 8rem;
+  text-align: right;
+  font-size: 1.35rem;
+  font-weight: 800;
+  font-variation-settings: var(--tight);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.schedule th.c-price {
+  text-align: right;
+}
+
+@media (max-width: 760px) {
+  .schedule thead {
+    display: none;
+  }
+
+  .schedule,
+  .schedule tbody,
+  .schedule tr,
+  .schedule td {
+    display: block;
+    width: auto;
+  }
+
+  .schedule tr {
+    position: relative;
+    border-top: 2px solid var(--ink);
+    padding: 1rem;
+  }
+
+  .schedule tr:first-child {
+    border-top: 0;
+  }
+
+  .schedule td {
+    border: 0 !important;
+    padding: 0;
+  }
+
+  /* Phones: the price sits right under the name, before the notes */
+  .schedule tr {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .schedule .c-price {
+    order: 1;
+  }
+
+  .schedule .c-notes {
+    order: 2;
+  }
+
+  .item img {
+    width: 88px;
+  }
+
+
+  .c-notes {
+    margin-top: 0.85rem;
+  }
+
+  .c-price {
+    margin-top: 0.25rem;
+    text-align: left;
+  }
+}
+
+/* Contact */
+.contact {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 3rem 5rem;
+  padding-bottom: clamp(3rem, 7vw, 6rem);
+  align-items: start;
+}
+
+.mail-big {
+  font-size: clamp(1.7rem, 4.4vw, 3.3rem);
+  font-weight: 800;
+  font-variation-settings: var(--tight);
+  line-height: 1.1;
+}
+
+.contact-reply {
+  margin-top: 1rem;
+  color: var(--ink-soft);
+  max-width: 32rem;
+}
+
+.contact .mail-row {
+  gap: 0.75rem 1.5rem;
+}
+
+.contact .copy-btn {
+  color: var(--ink);
+}
+
+.contact .copy-btn:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.contact-help {
+  margin-top: 2rem;
+  color: var(--ink-soft);
+  max-width: 36rem;
+}
+
+.contact-help ol {
+  margin: 0.75rem 0 0;
+  text-wrap: pretty;
+  padding-left: 1.4rem;
+}
+
+.contact-help li {
+  margin-bottom: 0.35rem;
+}
+
+.contact-help li::marker {
+  color: var(--mark);
+  font-weight: 700;
+}
+
+/* Title block, like the corner of a drawing set */
+.title-block {
+  margin: 0;
+  border: var(--outer-wall) solid var(--ink);
+  display: grid;
+  gap: 2px;
+  background: var(--ink);
+}
+
+.title-block > div {
+  background: var(--paper);
+  padding: 0.85rem 1.1rem;
+}
+
+.title-block dt {
+  color: var(--muted);
+}
+
+.title-block dd {
+  margin: 0.25rem 0 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+}
+
+.socials .link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* A photo of the shop sits above the title block, like the image on a sheet */
+.tb-photo {
+  margin: 0;
+  border: var(--outer-wall) solid var(--ink);
+  border-bottom: 0;
+}
+
+.tb-photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+
+.title-wrap .tb-note {
+  margin: 0;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0.85rem calc(1.1rem + var(--outer-wall));
+  font-size: 1.1rem;
+  font-weight: 700;
+  font-variation-settings: var(--tight);
+}
+
+.contact-process {
+  padding-top: clamp(1rem, 3vw, 2rem);
+}
+
+.contact-process .steps {
+  margin-top: 2rem;
+}
+
+/* ------------------------------------------------------------------
+   Footer
+------------------------------------------------------------------- */
+.site-footer {
+  background: var(--ink);
+  color: #cfd3d6;
+  padding: 3rem 0 2rem;
+  font-size: 0.98rem;
+}
+
+.foot-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 3fr) minmax(0, 3fr);
+  gap: 2rem;
+}
+
+.foot-brand {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.foot-brand img {
+  width: 60px;
+  height: 60px;
+  filter: invert(1);
+}
+
+.foot-brand p:first-child {
+  font-size: 1.4rem;
+  font-weight: 800;
+  font-variation-settings: 'wdth' 112;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.site-footer .tag {
+  display: block;
+  margin-bottom: 0.6rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-variation-settings: var(--narrow);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #9aa0a6;
+}
+
+.site-footer ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.site-footer li {
+  margin-bottom: 0.35rem;
+}
+
+.site-footer a {
+  text-decoration: none;
+}
+
+.site-footer a:hover {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.foot-base {
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid #3a3f44;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  font-size: 0.875rem;
+  color: #9aa0a6;
+}
+
+/* ------------------------------------------------------------------
+   Responsive
+------------------------------------------------------------------- */
+@media (max-width: 900px) {
+  .about,
+  .cta,
+  .page-head,
+  .contact {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .legend,
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .steps {
+    gap: 1.75rem;
+  }
+
+  .foot-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .foot-brand {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Contact as one sheet: words left, photo right, title block along the
+   bottom, so both columns start at the top and end together.
+------------------------------------------------------------------- */
+.contact {
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 2.5rem clamp(2rem, 5vw, 4.5rem);
+  align-items: stretch;
+  padding-top: clamp(2.5rem, 6vw, 4.5rem);
+}
+
+.contact-main h1 {
+  font-size: clamp(2.8rem, 7vw, 5.5rem);
+  font-variation-settings: 'wdth' 80;
+  margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.contact .tb-photo {
+  border-bottom: var(--outer-wall) solid var(--ink);
+  align-self: start;
+}
+
+.contact .title-wrap {
+  grid-column: 1 / -1;
+}
+
+.contact .title-block {
+  grid-template-columns: repeat(5, minmax(0, auto));
+}
+
+.contact .title-block dd {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1100px) {
+  .contact .title-block {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .contact {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .contact .tb-photo {
+    max-width: 30rem;
+  }
+
+  .contact .title-block {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .contact .title-block {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Contact photos: the shop, with Joe's portrait set into its corner */
+.contact-photos {
+  position: relative;
+  align-self: start;
+  padding-bottom: clamp(3rem, 6vw, 5rem);
+}
+
+.contact-shop {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: 1px solid var(--ink);
+}
+
+.contact-me {
+  position: absolute;
+  left: clamp(-2rem, -2vw, -1rem);
+  bottom: 0;
+  width: 42%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 50% 25%;
+  border: 6px solid var(--paper);
+  outline: 1px solid var(--ink);
+}
+
+@media (max-width: 900px) {
+  .contact-photos {
+    max-width: 34rem;
+  }
+
+  .contact-me {
+    left: 1rem;
+  }
 }

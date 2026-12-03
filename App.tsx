@@ -1,287 +1,321 @@
-import React, { useState, useEffect } from 'react';
-import { HashRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, PenTool, Box, Hammer, X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { HashRouter, Routes, Route, Link, useLocation, useNavigate } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, Check, Copy, X } from 'lucide-react';
 
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import { NavRoute, Project } from './types';
-import { GALLERY_PROJECTS, CATALOG_ITEMS, TIKTOK_VIDEOS, SOCIAL_LINKS, BRAND_LOGO, HERO_IMAGE_URL } from './constants';
+import {
+  GALLERY_PROJECTS,
+  CATALOG_ITEMS,
+  TIKTOK_VIDEOS,
+  CONTACT_EMAIL,
+  PROJECT_MAILTO,
+  projectMailto,
+} from './constants';
 
-// --- Home Page Component ---
-const HomePage = () => {
-  const navigate = useNavigate();
+// Projects in display order (lowest priority number first)
+const PROJECTS = [...GALLERY_PROJECTS].sort((a, b) => (a.priority ?? 0) - (b.priority ?? 0));
+const byId = (id: string) => PROJECTS.find((p) => p.id === id);
+const projectLink = (p: Project) => `${NavRoute.PORTFOLIO}?p=${p.id}`;
 
+// The home page is drawn as a floor plan: each room holds a piece built for it.
+const PLAN_ROOMS: { area: string; room: string; id: string; note: string; focus?: string }[] = [
+  { area: 'hall', room: 'Front hall', id: 'bench', note: 'Entryway bench with cubbies for shoes' },
+  { area: 'kitchen', room: 'Kitchen', id: 'dog_crate', note: 'Dog crate that doubles as an end table', focus: '50% 60%' },
+  { area: 'stairs', room: 'Stairs', id: 'baby_gate', note: 'Gate built to match the stair spindles' },
+  { area: 'kids', room: "Kids' room", id: 'kids_wardrobe', note: 'Dress-up wardrobe at kid height', focus: '50% 35%' },
+  { area: 'play', room: 'Playroom', id: 'toy_storage', note: 'Toy bins painted to match the built-ins' },
+];
+
+// In-progress shots for the "from the shop" strip: one per project, no repeats
+const SHOP_PHOTOS: { src: string; caption: string }[] = [
+  { src: 'images/portfolio/dog_crate/build/build1.jpeg', caption: 'Dog crate' },
+  { src: 'images/portfolio/kids_wardrobe/build/build2.jpeg', caption: 'Kids wardrobe' },
+  { src: 'images/portfolio/growth_chart/build/build3.jpeg', caption: 'Growth chart' },
+  { src: 'images/portfolio/bench/build/build2.jpeg', caption: 'Bench' },
+  { src: 'images/portfolio/mantle/build/build5.jpeg', caption: 'Mantle' },
+  { src: 'images/portfolio/router_table/build/build3.jpeg', caption: 'Router table' },
+  { src: 'images/portfolio/play_table/build/build4.jpeg', caption: 'Play table' },
+  { src: 'images/portfolio/workshop_table/build/build2.jpeg', caption: 'Workshop table' },
+  { src: 'images/portfolio/picture_frame/build/build3.jpeg', caption: 'Picture frame' },
+];
+
+const Pin = ({ n }: { n: string }) => <span className="pin" aria-hidden="true">{n}</span>;
+
+// The project a shop photo belongs to, read from its folder name
+const shopProject = (src: string) => byId(src.split('/')[2]);
+
+// Email address with a copy button, for phones and in-app browsers where mailto does nothing
+const CopyEmail = () => {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(CONTACT_EMAIL);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* clipboard blocked: the address is still selectable text */
+    }
+  };
   return (
-    <div className="flex flex-col">
-      {/* Hero Section */}
-      <section className="relative h-[85vh] flex items-center justify-center overflow-hidden">
-        <div className="absolute inset-0 z-0">
-          <img
-            src={HERO_IMAGE_URL}
-            alt="Woodworking Workshop"
-            className="w-full h-full object-cover opacity-30"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-stone-900/80 to-stone-900/90"></div>
-        </div>
-
-        <div className="relative z-10 max-w-7xl mx-auto px-4 text-center">
-          <div className="mb-8 flex justify-center">
-            <div className="bg-white/10 backdrop-blur-sm rounded-full border border-stone-600 overflow-hidden">
-              <img
-                src={BRAND_LOGO.src}
-                alt={BRAND_LOGO.alt}
-                className="w-32 h-32 md:w-48 md:h-48 rounded-full object-cover bg-stone-50 shadow-2xl transform scale-125"
-              />
-            </div>
-          </div>
-          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-6xl xl:text-7xl font-serif font-bold text-white mb-6 tracking-tight leading-tight">
-            Made to Measure. <span className="text-wood-500">Built to Last.</span>
-          </h1>
-          <p className="text-xl text-stone-300 mb-10 font-light max-w-2xl mx-auto leading-relaxed">
-            Custom woodworking for your home and family. From Montessori-style kid furniture to stylish dog crates and built-ins, we build practical, beautiful pieces designed to fit your life.
-          </p>
-          <div className="flex flex-col sm:flex-row justify-center gap-4">
-            <button
-              onClick={() => navigate(NavRoute.CATALOG)}
-              className="px-8 py-4 bg-wood-600 hover:bg-wood-500 text-white rounded-full font-semibold transition-all transform hover:scale-105 shadow-lg flex items-center justify-center gap-2"
-            >
-              View Catalog <ArrowRight className="h-4 w-4" />
-            </button>
-            <button
-              onClick={() => navigate(NavRoute.CONTACT)}
-              className="px-8 py-4 border border-stone-500 text-stone-300 hover:text-white hover:border-white rounded-full font-semibold transition-all"
-            >
-              Start Custom Project
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* Feature Grid */}
-      <section className="py-20 bg-stone-50">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="grid md:grid-cols-3 gap-10 text-center">
-            <div className="p-8 bg-white rounded-2xl shadow-sm border border-stone-100 hover:shadow-md transition-shadow">
-              <div className="w-16 h-16 bg-wood-100 rounded-full flex items-center justify-center mx-auto mb-6 text-wood-600">
-                <PenTool className="h-8 w-8" />
-              </div>
-              <h3 className="text-xl font-bold text-stone-900 mb-3">Made For Your Home</h3>
-              <p className="text-stone-600">Built to fit your space perfectly. Whether it's a weird corner or a specific vision, we'll make it happen.</p>
-            </div>
-            <div className="p-8 bg-white rounded-2xl shadow-sm border border-stone-100 hover:shadow-md transition-shadow">
-              <div className="w-16 h-16 bg-wood-100 rounded-full flex items-center justify-center mx-auto mb-6 text-wood-600">
-                <Hammer className="h-8 w-8" />
-              </div>
-              <h3 className="text-xl font-bold text-stone-900 mb-3">Built To Last</h3>
-              <p className="text-stone-600">Solid wood, real joinery, and attention to detail. Furniture that stands up to daily use (and kids).</p>
-            </div>
-            <div className="p-8 bg-white rounded-2xl shadow-sm border border-stone-100 hover:shadow-md transition-shadow">
-              <div className="w-16 h-16 bg-wood-100 rounded-full flex items-center justify-center mx-auto mb-6 text-wood-600">
-                <Box className="h-8 w-8" />
-              </div>
-              <h3 className="text-xl font-bold text-stone-900 mb-3">Safe & Solid</h3>
-              <p className="text-stone-600">Quality materials that look good and last. We use durable hardwoods and safe, family-friendly finishes.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
+    <button type="button" className="copy-btn" onClick={copy}>
+      {copied ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
+      <span aria-live="polite">{copied ? 'Copied' : 'Copy address'}</span>
+    </button>
   );
 };
 
-// --- Portfolio Page Component ---
-const PortfolioPage = () => {
-  const [activeTab, setActiveTab] = useState<'gallery' | 'tiktok'>('gallery');
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+// The closing email room used at the end of each page
+const EmailCta = ({
+  heading,
+  lead = "Email is the easiest way to reach me. Tell me what you're thinking and I'll usually get back to you within a day.",
+  subject,
+}: {
+  heading: string;
+  lead?: string;
+  subject?: string;
+}) => (
+  <section className="wrap">
+    <div className="cta cta-home">
+      <h2>{heading}</h2>
+      <div>
+        <p>{lead}</p>
+        <p>A photo of the spot and rough measurements help a lot. A tape measure is plenty.</p>
+        <div className="mail-row">
+          <a href={projectMailto(subject)} className="mail">{CONTACT_EMAIL}</a>
+          <CopyEmail />
+        </div>
+      </div>
+    </div>
+  </section>
+);
 
-  // When project changes, reset index
+// The three steps, drawn as one dimension line
+const ProcessSteps = () => (
+  <ol className="steps">
+    <li>
+      <Pin n="1" />
+      <h3>Tell me about the space</h3>
+      <p>Send a photo, rough measurements, and what you're hoping for. A sketch on the back of an envelope is plenty.</p>
+    </li>
+    <li>
+      <Pin n="2" />
+      <h3>We settle on a design and a price</h3>
+      <p>
+        I'll suggest a wood, a finish, and a rough sketch, and we go back and forth until it's right.
+        Standard pieces have starting prices on the <Link to={NavRoute.CATALOG}>price list</Link>.
+      </p>
+    </li>
+    <li>
+      <Pin n="3" />
+      <h3>I build it</h3>
+      <p>Cut, glued, sanded and finished in the shop. Follow along online if you like watching the progress.</p>
+    </li>
+  </ol>
+);
+
+// --- Home -----------------------------------------------------------------
+const HomePage = () => (
+  <>
+    <section className="wrap plan-wrap" aria-label="Recent work, room by room">
+      <div className="plan">
+        <div className="room living">
+          <h1>Custom woodworking for real family homes.</h1>
+          <p className="lede">
+            I'm Joe. I build custom pieces for houses with kids, dogs, and walls that are never quite
+            square: wardrobes, crates, benches, built-ins, and the occasional thing nobody sells.
+            Practical, solid, and made to fit your space instead of a catalog's.
+          </p>
+          <div className="actions">
+            <Link to={NavRoute.CONTACT} className="btn">Tell me about your space</Link>
+            <Link to={NavRoute.PORTFOLIO} className="link">See all the work</Link>
+          </div>
+        </div>
+
+        {PLAN_ROOMS.map((r) => {
+          const p = byId(r.id);
+          if (!p) return null;
+          return (
+            <Link
+              key={r.area}
+              to={projectLink(p)}
+              className={`room ${r.area}`}
+              aria-label={`${r.room}: ${r.note}. See the finished piece and build photos.`}
+            >
+              <span className="photo">
+                <img src={p.imageUrl} alt="" style={r.focus ? { objectPosition: r.focus } : undefined} />
+              </span>
+              <span className="room-name">{r.room}</span>
+              <span className="room-note">{r.note}</span>
+            </Link>
+          );
+        })}
+      </div>
+    </section>
+
+    <section className="about wrap">
+      <h2>Built for the way your family actually uses a room.</h2>
+      <div className="about-copy">
+        <p>
+          Every piece starts with your space: the odd corner, the low ceiling, the spot by the door
+          where the shoes pile up. If you've had a specific idea in your head for a while, even
+          better. We'll figure it out together.
+        </p>
+        <p>
+          I post most builds on Instagram and TikTok as they happen, so you can watch yours come
+          together, sawdust and all.
+        </p>
+      </div>
+      <dl className="legend">
+        <div>
+          <dt>Made for your home</dt>
+          <dd>Sized to your space, down to the quarter inch. Nothing off a shelf.</dd>
+        </div>
+        <div>
+          <dt>Built to last</dt>
+          <dd>Solid wood, real joinery, and attention to detail. It stands up to daily life, and to kids.</dd>
+        </div>
+        <div>
+          <dt>Safe and solid</dt>
+          <dd>Durable hardwoods, rounded edges where little heads go, and family-friendly finishes.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section className="process wrap">
+      <h2>How a project usually goes</h2>
+      <ProcessSteps />
+    </section>
+
+    <section className="shop" aria-labelledby="shop-title">
+      <div className="wrap">
+        <h2 id="shop-title">From the shop</h2>
+      </div>
+      <div className="shop-strip" role="region" aria-label="Build photos, scroll sideways" tabIndex={0}>
+        {SHOP_PHOTOS.map((s) => {
+          const p = shopProject(s.src);
+          const fig = (
+            <figure>
+              <img src={s.src} alt={`${s.caption}, in progress`} loading="lazy" />
+              <figcaption>{s.caption}</figcaption>
+            </figure>
+          );
+          return p ? (
+            <Link key={s.src} to={projectLink(p)} className="shop-item">{fig}</Link>
+          ) : (
+            <div key={s.src} className="shop-item">{fig}</div>
+          );
+        })}
+      </div>
+    </section>
+
+    <EmailCta heading="Got a weird corner? Let's fill it." />
+  </>
+);
+
+// --- Lightbox ---------------------------------------------------------------
+const Lightbox = ({ project, onClose }: { project: Project; onClose: () => void }) => {
+  const images = useMemo(() => [project.imageUrl, ...(project.additionalImages ?? [])], [project]);
+  const [index, setIndex] = useState(0);
+  const dialog = useRef<HTMLDivElement>(null);
+  const touchX = useRef<number | null>(null);
+  const step = useCallback(
+    (d: number) => setIndex((i) => (i + d + images.length) % images.length),
+    [images.length]
+  );
+
+  // Remember what opened the lightbox (read during render, before Close takes focus)
+  // and give focus back to it once the lightbox closes
+  const [opener] = useState(() => document.activeElement as HTMLElement | null);
   useEffect(() => {
-    setCurrentImageIndex(0);
-  }, [selectedProject]);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = '';
+      if (opener && opener !== document.body && document.contains(opener)) opener.focus();
+    };
+  }, [opener]);
 
-  const handleNextImage = (e: React.MouseEvent, totalImages: number) => {
-    e.stopPropagation();
-    setCurrentImageIndex((prev) => (prev + 1) % totalImages);
-  };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'ArrowRight') step(1);
+      if (e.key === 'ArrowLeft') step(-1);
+      // Keep Tab inside the dialog
+      if (e.key === 'Tab' && dialog.current) {
+        const stops = dialog.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled])');
+        if (!stops.length) return;
+        const first = stops[0];
+        const last = stops[stops.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [onClose, step]);
 
-  const handlePrevImage = (e: React.MouseEvent, totalImages: number) => {
-    e.stopPropagation();
-    setCurrentImageIndex((prev) => (prev - 1 + totalImages) % totalImages);
-  };
-
-  const handleThumbnailClick = (e: React.MouseEvent, index: number) => {
-    e.stopPropagation();
-    setCurrentImageIndex(index);
-  };
+  const many = images.length > 1;
 
   return (
-    <div className="pt-12 pb-24 px-4 bg-stone-50 min-h-screen">
-      <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-16">
-          <h1 className="text-4xl md:text-5xl font-serif font-bold text-stone-900 mb-4">Our Work</h1>
-          <p className="text-stone-600 max-w-2xl mx-auto">Explore our gallery of completed commissions and watch the process behind the build.</p>
+    <div className="lightbox" role="dialog" aria-modal="true" aria-label={project.title} ref={dialog}>
+      <div className="lb-top">
+        <div className="lb-title">
+          <h2>{project.title}</h2>
+          <p className="lb-count">
+            {index === 0 ? 'Finished' : `Build photo ${index} of ${images.length - 1}`}
+          </p>
         </div>
+        <button className="lb-close" onClick={onClose} autoFocus>
+          <X size={18} strokeWidth={2} aria-hidden="true" /> Close
+        </button>
+      </div>
 
-        {/* Tabs */}
-        <div className="flex justify-center mb-12">
-          <div className="bg-white p-1 rounded-full shadow-sm border border-stone-200 inline-flex">
-            <button
-              onClick={() => setActiveTab('gallery')}
-              className={`px-6 py-2 rounded-full text-sm font-medium transition-all ${activeTab === 'gallery' ? 'bg-stone-900 text-white' : 'text-stone-600 hover:text-stone-900'
-                }`}
-            >
-              Photo Gallery
+      <div
+        className="lb-stage"
+        onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
+        onTouchEnd={(e) => {
+          if (touchX.current === null || !many) return;
+          const dx = e.changedTouches[0].clientX - touchX.current;
+          if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
+          touchX.current = null;
+        }}
+      >
+        <img
+          src={images[index]}
+          alt={index === 0 ? `${project.title}, finished` : `${project.title}, build photo ${index}`}
+        />
+        {many && (
+          <>
+            <button className="lb-nav lb-prev" onClick={() => step(-1)} aria-label="Previous photo">
+              <ArrowLeft size={22} strokeWidth={2} />
             </button>
-            <button
-              onClick={() => setActiveTab('tiktok')}
-              className={`px-6 py-2 rounded-full text-sm font-medium transition-all ${activeTab === 'tiktok' ? 'bg-stone-900 text-white' : 'text-stone-600 hover:text-stone-900'
-                }`}
-            >
-              TikTok Feed
+            <button className="lb-nav lb-next" onClick={() => step(1)} aria-label="Next photo">
+              <ArrowRight size={22} strokeWidth={2} />
             </button>
-          </div>
-        </div>
+          </>
+        )}
+      </div>
 
-        {/* Gallery Grid */}
-        {activeTab === 'gallery' && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {GALLERY_PROJECTS.sort((a, b) => (a.priority || 0) - (b.priority || 0)).map((project) => (
-              <div
-                key={project.id}
-                className="group relative overflow-hidden rounded-xl shadow-md cursor-pointer"
-                onClick={() => setSelectedProject(project)}
+      <div className="lb-bottom">
+        <p>{project.description}</p>
+        {many && (
+          <div className="thumbs">
+            {images.map((src, i) => (
+              <button
+                key={src}
+                onClick={() => setIndex(i)}
+                aria-current={i === index}
+                aria-label={i === 0 ? 'Finished piece' : `Build photo ${i}`}
               >
-                <div className="aspect-[4/3] bg-stone-200">
-                  <img
-                    src={project.imageUrl}
-                    alt={project.title}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                  />
-                </div>
-                <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
-                  <span className="text-wood-400 text-xs font-bold uppercase tracking-wider mb-1">{project.category}</span>
-                  <h3 className="text-white text-xl font-bold mb-2">{project.title}</h3>
-                  <p className="text-stone-300 text-sm">{project.description}</p>
-                  <div className="mt-3 flex items-center text-white/80 text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity delay-100">
-                    <span>View Project & Process</span>
-                    <ArrowRight className="ml-1 h-3 w-3" />
-                  </div>
-                </div>
-              </div>
+                <img src={src} alt="" loading="lazy" />
+              </button>
             ))}
-          </div>
-        )}
-
-        {/* TikTok Grid */}
-        {activeTab === 'tiktok' && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {TIKTOK_VIDEOS.map((video) => (
-              <div key={video.id} className="bg-stone-900 rounded-xl overflow-hidden shadow-lg aspect-[9/16] relative group border border-stone-800">
-                <iframe
-                  src={`https://www.tiktok.com/embed/v2/${video.embedUrl}`}
-                  className="w-full h-full absolute inset-0 border-0"
-                  allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
-                  title={`TikTok video ${video.id}`}
-                ></iframe>
-                {/* Overlay description only appears on hover/focus if needed, but iframe usually captures events */}
-                <div className="pointer-events-none absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/90 to-transparent z-10">
-                  <p className="text-white text-sm font-medium truncate shadow-sm">{video.description}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* Lightbox Modal with Carousel */}
-        {selectedProject && (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-4 backdrop-blur-sm"
-            onClick={() => setSelectedProject(null)}
-          >
-            <button
-              className="absolute top-6 right-6 text-stone-400 hover:text-white p-2 transition-colors z-50 bg-stone-800/50 rounded-full"
-              onClick={(e) => {
-                e.stopPropagation();
-                setSelectedProject(null);
-              }}
-            >
-              <X className="h-8 w-8" />
-            </button>
-
-            <div
-              className="max-w-6xl w-full max-h-screen flex flex-col items-center"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {/* Construct list of all images: Main + Additional */}
-              {(() => {
-                const allImages = [selectedProject.imageUrl, ...(selectedProject.additionalImages || [])];
-                const hasMultipleImages = allImages.length > 1;
-
-                return (
-                  <>
-                    <div className="relative w-full flex justify-center items-center">
-                      {/* Prev Button */}
-                      {hasMultipleImages && (
-                        <button
-                          onClick={(e) => handlePrevImage(e, allImages.length)}
-                          className="absolute left-2 md:left-4 p-2 md:p-3 bg-stone-800/50 hover:bg-stone-700 text-white rounded-full transition-all z-10 backdrop-blur-sm"
-                        >
-                          <ChevronLeft className="h-6 w-6 md:h-8 md:w-8" />
-                        </button>
-                      )}
-
-                      {/* Main Image */}
-                      <img
-                        src={allImages[currentImageIndex]}
-                        alt={`${selectedProject.title} - View ${currentImageIndex + 1}`}
-                        className="max-h-[65vh] md:max-h-[70vh] max-w-full object-contain rounded-md shadow-2xl border border-stone-800"
-                      />
-
-                      {/* Next Button */}
-                      {hasMultipleImages && (
-                        <button
-                          onClick={(e) => handleNextImage(e, allImages.length)}
-                          className="absolute right-2 md:right-4 p-2 md:p-3 bg-stone-800/50 hover:bg-stone-700 text-white rounded-full transition-all z-10 backdrop-blur-sm"
-                        >
-                          <ChevronRight className="h-6 w-6 md:h-8 md:w-8" />
-                        </button>
-                      )}
-                    </div>
-
-                    {/* Thumbnails */}
-                    {hasMultipleImages && (
-                      <div className="flex gap-2 mt-4 overflow-x-auto max-w-full pb-2 px-2 scrollbar-hide">
-                        {allImages.map((img, idx) => (
-                          <button
-                            key={idx}
-                            onClick={(e) => handleThumbnailClick(e, idx)}
-                            className={`relative h-16 w-16 flex-shrink-0 rounded-md overflow-hidden border-2 transition-all ${currentImageIndex === idx ? 'border-wood-500 opacity-100' : 'border-transparent opacity-50 hover:opacity-80'
-                              }`}
-                          >
-                            <img src={img} alt={`Thumbnail ${idx + 1}`} className="w-full h-full object-cover" />
-                          </button>
-                        ))}
-                      </div>
-                    )}
-
-                    {/* Description */}
-                    <div className="mt-4 text-center animate-fade-in max-w-2xl px-4">
-                      <div className="flex items-center justify-center gap-3 mb-2">
-                        <span className="text-wood-500 text-sm font-bold uppercase tracking-wider">{selectedProject.category}</span>
-                        {hasMultipleImages && (
-                          <span className="text-stone-500 text-xs bg-stone-900 px-2 py-0.5 rounded-full">
-                            {currentImageIndex + 1} / {allImages.length}
-                          </span>
-                        )}
-                      </div>
-                      <h3 className="text-2xl md:text-3xl font-serif font-bold text-white mb-2">{selectedProject.title}</h3>
-                      <p className="text-stone-400 text-sm md:text-base">{selectedProject.description}</p>
-                    </div>
-                  </>
-                );
-              })()}
-            </div>
           </div>
         )}
       </div>
@@ -289,168 +323,225 @@ const PortfolioPage = () => {
   );
 };
 
-// --- Catalog Page Component ---
-const CatalogPage = () => {
+// --- Work -------------------------------------------------------------------
+const PortfolioPage = () => {
+  const location = useLocation();
   const navigate = useNavigate();
+  const params = new URLSearchParams(location.search);
+  const tab = params.get('tab') === 'videos' ? 'videos' : 'photos';
+  const selected = byId(params.get('p') ?? '') ?? null;
+
+  // Opening a project puts it in the address, so Back closes it and the link can be shared
+  const open = (p: Project) => navigate(projectLink(p));
+  // Closing always works, even where the browser blocks going back (embedded previews)
+  const close = useCallback(() => navigate(NavRoute.PORTFOLIO, { replace: true }), [navigate]);
+  const showTab = (t: 'photos' | 'videos') =>
+    navigate(t === 'videos' ? `${NavRoute.PORTFOLIO}?tab=videos` : NavRoute.PORTFOLIO, { replace: true });
+
+  const roomFor = (id: string) => PLAN_ROOMS.find((r) => r.id === id)?.room;
 
   return (
-    <div className="pt-12 pb-24 px-4 bg-white min-h-screen">
-      <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-16">
-          <h1 className="text-4xl md:text-5xl font-serif font-bold text-stone-900 mb-4">Service Catalog</h1>
-          <p className="text-stone-600 max-w-2xl mx-auto">Standard designs we love to build. All items can be customized to your specific needs.</p>
-        </div>
+    <>
+      <section className="page-head wrap">
+        <h1>The work</h1>
+        <p>
+          Finished pieces, and the build photos behind them. Open any project to see how it came
+          together, from rough lumber to the room it lives in.
+        </p>
+      </section>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-          {CATALOG_ITEMS.map((item) => (
-            <div key={item.id} className="flex flex-col md:flex-row bg-stone-50 rounded-2xl overflow-hidden shadow-sm border border-stone-100">
-              <div className="md:w-2/5 h-64 md:h-auto relative">
-                <img src={item.imageUrl} alt={item.name} className="absolute inset-0 w-full h-full object-cover" />
-              </div>
-              <div className="p-8 md:w-3/5 flex flex-col">
-                <h3 className="text-2xl font-bold text-stone-900 mb-2">{item.name}</h3>
-                <p className="text-wood-600 font-bold text-lg mb-4">{item.basePrice}</p>
-                <p className="text-stone-600 mb-6 flex-grow">{item.description}</p>
-                <ul className="space-y-2 mb-8">
-                  {item.features.map((feature, idx) => (
-                    <li key={idx} className="flex items-center text-sm text-stone-500">
-                      <CheckCircle2 className="h-4 w-4 text-wood-500 mr-2" />
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-                <button
-                  onClick={() => navigate(NavRoute.CONTACT)}
-                  className="w-full py-3 border-2 border-stone-900 text-stone-900 font-semibold hover:bg-stone-900 hover:text-white transition-colors rounded-lg"
-                >
-                  Request Quote
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Custom Request Callout */}
-        <div className="mt-20 bg-wood-600 rounded-3xl p-12 text-center text-white">
-          <h2 className="text-3xl font-serif font-bold mb-4">Have something else in mind?</h2>
-          <p className="mb-8 text-wood-100 max-w-xl mx-auto">We specialize in one-of-a-kind projects. If you can dream it, we can build it.</p>
-          <button
-            onClick={() => navigate(NavRoute.CONTACT)}
-            className="px-10 py-4 bg-white text-wood-700 font-bold rounded-full hover:bg-stone-100 transition-colors shadow-xl"
-          >
-            Start Custom Commission
+      <div className="wrap">
+        <div className="tabs">
+          <button aria-pressed={tab === 'photos'} onClick={() => showTab('photos')}>
+            Projects <span className="count">{PROJECTS.length}</span>
+          </button>
+          <button aria-pressed={tab === 'videos'} onClick={() => showTab('videos')}>
+            Videos <span className="count">{TIKTOK_VIDEOS.length}</span>
           </button>
         </div>
+
+        {tab === 'photos' && (
+          <div className="plan work-plan">
+            {PROJECTS.map((p) => {
+              const builds = p.additionalImages?.length ?? 0;
+              const room = roomFor(p.id);
+              const buildText = builds > 0 ? `${builds} build photo${builds === 1 ? '' : 's'}` : '';
+              return (
+                <button
+                  key={p.id}
+                  className="room work-room"
+                  onClick={() => open(p)}
+                  aria-label={`${p.title}. See the finished piece${builds ? ` and ${buildText}` : ''}.`}
+                >
+                  <span className="photo">
+                    <img src={p.imageUrl} alt="" loading="lazy" />
+                  </span>
+                  <span className="room-name">{p.title}</span>
+                  <span className="room-note">{p.description}</span>
+                  {(room || buildText) && (
+                    <span className="room-meta">{[room, buildText].filter(Boolean).join(' · ')}</span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {tab === 'videos' && (
+          <div className="video-grid">
+            {TIKTOK_VIDEOS.map((v) => (
+              <div key={v.id}>
+                <div className="frame">
+                  <iframe
+                    src={`https://www.tiktok.com/embed/v2/${v.embedUrl}`}
+                    allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
+                    title={v.description}
+                    loading="lazy"
+                  />
+                </div>
+                <p>{v.description}</p>
+                <a
+                  className="link"
+                  href={`https://www.tiktok.com/@truncwoodworks/video/${v.embedUrl}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Watch on TikTok
+                </a>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
-    </div>
+
+      <EmailCta heading="Something like this for your place?" />
+
+      {selected && <Lightbox key={selected.id} project={selected} onClose={close} />}
+    </>
   );
 };
 
-// --- Contact Page Component ---
-const ContactPage = () => {
-  return (
-    <div className="pt-12 pb-24 px-4 bg-stone-50 min-h-screen flex items-center">
-      <div className="max-w-5xl mx-auto w-full bg-white rounded-3xl shadow-xl overflow-hidden flex flex-col md:flex-row">
+// --- Price list -------------------------------------------------------------
+// Laid out like the schedule table on a set of drawings, cheapest first.
+const priceValue = (price: string) => Number(price.replace(/[^0-9]/g, ''));
+const SCHEDULE = [...CATALOG_ITEMS].sort((a, b) => priceValue(a.basePrice) - priceValue(b.basePrice));
 
-        {/* Info Side */}
-        <div className="bg-stone-900 p-12 md:w-1/2 text-white flex flex-col justify-between relative overflow-hidden">
-          {/* Abstract BG Shape */}
-          <div className="absolute -top-24 -right-24 w-64 h-64 bg-wood-600 rounded-full opacity-20 blur-3xl"></div>
-          <div className="absolute bottom-0 left-0 w-full h-1/2 bg-gradient-to-t from-black/50 to-transparent"></div>
+const CatalogPage = () => (
+  <>
+    <section className="page-head wrap">
+      <h1>Price list</h1>
+      <p>
+        Things I've built before and am always happy to build again. Prices are starting points:
+        size, wood, and finish all move the number, and every one of these can be changed to fit.
+      </p>
+    </section>
 
-          <div className="relative z-10">
-            <h2 className="text-3xl font-serif font-bold mb-6">Get in Touch</h2>
-            <p className="text-stone-300 mb-12 leading-relaxed">
-              Ready to start your project? Reach out via email or DM us on social media. We typically respond within 24 hours.
-            </p>
-
-            <div className="space-y-6">
-              <div className="flex items-start space-x-4">
-                <div className="mt-1"><Box className="h-6 w-6 text-wood-500" /></div>
-                <div>
-                  <h4 className="font-bold text-white">Workshop Location</h4>
-                  <p className="text-stone-400 text-sm">Mahwah, NJ</p>
-                </div>
-              </div>
-
-              <div className="flex items-start space-x-4">
-                <div className="mt-1"><Box className="h-6 w-6 text-wood-500" /></div> {/* Reusing icon for simplicity */}
-                <div>
-                  <h4 className="font-bold text-white">Follow Us</h4>
-                  <p className="text-stone-400 text-sm">Check out our latest builds on Instagram & TikTok.</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="relative z-10 mt-12 pt-12 border-t border-stone-800">
-            <p className="text-wood-400 font-serif italic text-lg">"Measure ten times, cut once."</p>
-          </div>
-        </div>
-
-        {/* Links Side */}
-        <div className="p-12 md:w-1/2 flex flex-col justify-center">
-          <h3 className="text-2xl font-bold text-stone-900 mb-8">Connect With Us</h3>
-
-          <div className="space-y-4">
-            <a
-              href={SOCIAL_LINKS.email}
-              className="flex items-center justify-between p-6 bg-stone-50 hover:bg-wood-50 border border-stone-200 rounded-xl transition-colors group"
-            >
-              <span className="font-medium text-stone-700 group-hover:text-wood-700">Send an Email</span>
-              <ArrowRight className="h-5 w-5 text-stone-400 group-hover:text-wood-500" />
-            </a>
-
-            <a
-              href={SOCIAL_LINKS.instagram}
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center justify-between p-6 bg-stone-50 hover:bg-pink-50 border border-stone-200 rounded-xl transition-colors group"
-            >
-              <span className="font-medium text-stone-700 group-hover:text-pink-700">Instagram (@truncwoodworks)</span>
-              <ArrowRight className="h-5 w-5 text-stone-400 group-hover:text-pink-500" />
-            </a>
-
-            <a
-              href={SOCIAL_LINKS.tiktok}
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center justify-between p-6 bg-stone-50 hover:bg-stone-100 border border-stone-200 rounded-xl transition-colors group"
-            >
-              <span className="font-medium text-stone-700 group-hover:text-black">TikTok (@truncwoodworks)</span>
-              <ArrowRight className="h-5 w-5 text-stone-400 group-hover:text-black" />
-            </a>
-
-            <a
-              href={SOCIAL_LINKS.youtube}
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center justify-between p-6 bg-stone-50 hover:bg-red-50 border border-stone-200 rounded-xl transition-colors group"
-            >
-              <span className="font-medium text-stone-700 group-hover:text-red-700">YouTube Channel</span>
-              <ArrowRight className="h-5 w-5 text-stone-400 group-hover:text-red-500" />
-            </a>
-          </div>
-        </div>
-
-      </div>
+    <div className="wrap">
+      <table className="schedule">
+        <thead>
+          <tr>
+            <th scope="col" className="c-item">Piece</th>
+            <th scope="col" className="c-notes">Notes</th>
+            <th scope="col" className="c-price">Starting at</th>
+          </tr>
+        </thead>
+        <tbody>
+          {SCHEDULE.map((item) => {
+            const p = item.projectId ? byId(item.projectId) : undefined;
+            const builds = p?.additionalImages?.length ?? 0;
+            return (
+              <tr key={item.id}>
+                <td className="c-item">
+                  <div className="item">
+                    {p ? (
+                      <Link to={projectLink(p)} className="item-photo" tabIndex={-1} aria-hidden="true">
+                        <img src={item.imageUrl} alt="" loading="lazy" />
+                      </Link>
+                    ) : (
+                      <span className="item-photo"><img src={item.imageUrl} alt="" loading="lazy" /></span>
+                    )}
+                    <span>
+                      {p ? (
+                        <Link to={projectLink(p)} className="item-name">
+                          <strong>{item.name}</strong>
+                          <span className="item-photos">{builds ? `${builds + 1} photos` : 'Photos'}</span>
+                        </Link>
+                      ) : (
+                        <strong>{item.name}</strong>
+                      )}
+                    </span>
+                  </div>
+                </td>
+                <td className="c-notes">
+                  <p>{item.description}</p>
+                  <ul>
+                    {item.features.map((f) => <li key={f}>{f}</li>)}
+                  </ul>
+                </td>
+                <td className="c-price">{item.basePrice}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
     </div>
-  );
-};
 
-// --- Main App Structure ---
+    <EmailCta
+      heading="Something not on the list?"
+      lead={`Most of what I build started with someone saying "I can't find one that fits." Tell me about yours.`}
+    />
+  </>
+);
+
+// --- Contact ----------------------------------------------------------------
+// The contact details sit in a title block, like the corner of a drawing set.
+const ContactPage = () => (
+  <>
+    <section className="wrap contact">
+      <div className="contact-main">
+        <h1>Let's build something.</h1>
+        <div className="mail-row">
+          <a href={PROJECT_MAILTO} className="mail mail-big">{CONTACT_EMAIL}</a>
+          <CopyEmail />
+        </div>
+        <p className="contact-reply">Email is the best way to reach me. I usually reply within a day, often sooner.</p>
+        <div className="contact-help">
+          <p>A few things that help me give you a real answer quickly:</p>
+          <ol>
+            <li>A photo of the space it's going in</li>
+            <li>Rough measurements (a tape measure is fine)</li>
+            <li>What it needs to do, and who's going to climb on it</li>
+            <li>A wood or finish you like, if you already know</li>
+          </ol>
+        </div>
+      </div>
+
+      {/* Here's me, and here's where I work */}
+      <div className="contact-photos">
+        <img
+          className="contact-shop"
+          src="images/contact/shop.jpeg"
+          alt="The shop: a basement workshop with a table saw, workbench and a wall of clamps"
+        />
+        <img className="contact-me" src="images/contact/joe-portrait.jpeg" alt="Joe in his shop apron" />
+      </div>
+    </section>
+
+  </>
+);
+
+// --- App shell --------------------------------------------------------------
 const App = () => {
-  const location = useLocation();
+  const { pathname } = useLocation();
 
-  // Scroll to top on route change
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [location]);
+  }, [pathname]);
 
   return (
-    <div className="min-h-screen flex flex-col font-sans text-stone-800">
-      <NavWrapper />
-      <main className="flex-grow">
+    <>
+      <Navbar />
+      <main>
         <Routes>
           <Route path={NavRoute.HOME} element={<HomePage />} />
           <Route path={NavRoute.PORTFOLIO} element={<PortfolioPage />} />
@@ -459,18 +550,10 @@ const App = () => {
         </Routes>
       </main>
       <Footer />
-    </div>
+    </>
   );
 };
 
-// Wrapper to access navigate hook for Navbar
-const NavWrapper = () => {
-  const navigate = useNavigate();
-  const location = useLocation();
-  return <Navbar currentRoute={location.pathname} onNavigate={(path) => navigate(path)} />;
-}
-
-// Root wrapper for Router
 const AppRoot = () => (
   <HashRouter>
     <App />
