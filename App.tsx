@@ -522,7 +522,7 @@ const ContactPage = () => (
 
       <div className="title-wrap">
         <figure className="tb-photo">
-          <img src="images/portfolio/bench/build/build2.jpeg" alt="Building the entryway bench in the shop" />
+          <img src="images/contact/joe-shop.jpeg" alt="Joe at the table saw in the shop, lining up a crosscut sled" />
         </figure>
         <dl className="title-block">
           <div><dt>Built by</dt><dd>Joe, Trunc Woodworks</dd></div>
