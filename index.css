@@ -357,8 +357,8 @@ button.room:hover .room-name {
 .plan-wrap .plan {
   grid-template-columns: repeat(12, minmax(0, 1fr));
   grid-template-areas:
-    'hall hall hall hall living living living living living kitchen kitchen kitchen'
-    'stairs stairs stairs stairs stairs kids kids kids kids play play play';
+    'kids kids kids kids living living living living living kitchen kitchen kitchen'
+    'hall hall hall hall hall stairs stairs stairs stairs play play play';
 }
 
 .hall { grid-area: hall; }
@@ -369,9 +369,9 @@ button.room:hover .room-name {
 .play { grid-area: play; }
 
 .hall .photo { aspect-ratio: 4 / 3; }
-.kitchen .photo { aspect-ratio: 4 / 5; }
+.kitchen .photo { aspect-ratio: 1 / 1; }
 .stairs .photo { aspect-ratio: 16 / 10; }
-.kids .photo { aspect-ratio: 4 / 3; }
+.kids .photo { aspect-ratio: 1 / 1; }
 .play .photo { aspect-ratio: 4 / 3; }
 
 .living {
@@ -429,19 +429,17 @@ button.room:hover .room-name {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-areas:
       'living living'
-      'hall kitchen'
+      'kids kitchen'
       'stairs stairs'
-      'kids play';
+      'hall play';
   }
-
-  .kitchen .photo { aspect-ratio: 4 / 3; }
   .living { padding-bottom: 3.5rem; }
 }
 
 @media (max-width: 560px) {
   .plan-wrap .plan {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'living' 'hall' 'kitchen' 'stairs' 'kids' 'play';
+    grid-template-areas: 'living' 'kids' 'kitchen' 'stairs' 'hall' 'play';
   }
 
   :root {
@@ -887,23 +885,24 @@ a.shop-item:hover img {
 
 /* Desktop: the living room runs across the front of the plan, headline at
    top left where the eye starts, and the rooms below keep their photos'
-   natural shape: two wide rooms, then three. */
+   natural shape: the wardrobe and crate as two wide rooms, then three. */
 @media (min-width: 981px) {
   .plan-wrap .plan {
     grid-template-columns: repeat(6, minmax(0, 1fr));
     grid-template-areas:
       'living living living living living living'
-      'hall hall hall stairs stairs stairs'
-      'kitchen kitchen kids kids play play';
+      'kids kids kids kitchen kitchen kitchen'
+      'hall hall stairs stairs play play';
+  }
+
+  /* Both photos are close to square, so the top rooms stay nearly square too */
+  .plan-wrap .kids .photo,
+  .plan-wrap .kitchen .photo {
+    aspect-ratio: 5 / 4;
   }
 
   .plan-wrap .hall .photo,
-  .plan-wrap .stairs .photo {
-    aspect-ratio: 3 / 2;
-  }
-
-  .plan-wrap .kitchen .photo,
-  .plan-wrap .kids .photo,
+  .plan-wrap .stairs .photo,
   .plan-wrap .play .photo {
     aspect-ratio: 4 / 3;
   }
@@ -936,16 +935,16 @@ a.shop-item:hover img {
   }
 }
 
-/* Phones: the plan stays a plan. Two rooms of real work sit above the
+/* Phones: the plan stays a plan. The wardrobe and crate sit above the
    living room, so the first screen shows photos as well as words. */
 @media (max-width: 560px) {
   .plan-wrap .plan {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-areas:
-      'hall kitchen'
+      'kids kitchen'
       'living living'
       'stairs stairs'
-      'kids play';
+      'hall play';
   }
 
   .plan-wrap .room {
@@ -964,7 +963,7 @@ a.shop-item:hover img {
     margin-bottom: 0.4rem;
   }
 
-  .hall .photo,
+  .kids .photo,
   .kitchen .photo {
     aspect-ratio: 1 / 1;
   }

@@ -29,10 +29,10 @@ const PLAN_ROOMS: {
   focus?: string;
   door?: boolean;
 }[] = [
-  { area: 'hall', room: 'Front hall', id: 'bench', note: 'Entryway bench with cubbies for shoes', door: true },
-  { area: 'kitchen', room: 'Kitchen', id: 'dog_crate', note: 'Dog crate that doubles as an end table', focus: '50% 60%', door: true },
-  { area: 'stairs', room: 'Stairs', id: 'baby_gate', note: 'Gate built to match the stair spindles' },
   { area: 'kids', room: "Kids' room", id: 'kids_wardrobe', note: 'Dress-up wardrobe at kid height', focus: '50% 35%', door: true },
+  { area: 'kitchen', room: 'Kitchen', id: 'dog_crate', note: 'Dog crate that doubles as an end table', focus: '50% 60%', door: true },
+  { area: 'hall', room: 'Front hall', id: 'bench', note: 'Entryway bench with cubbies for shoes', door: true },
+  { area: 'stairs', room: 'Stairs', id: 'baby_gate', note: 'Gate built to match the stair spindles' },
   { area: 'play', room: 'Playroom', id: 'toy_storage', note: 'Toy bins painted to match the built-ins' },
 ];
 
