@@ -20,11 +20,19 @@ const byId = (id: string) => PROJECTS.find((p) => p.id === id);
 const projectLink = (p: Project) => `${NavRoute.PORTFOLIO}?p=${p.id}`;
 
 // The home page is drawn as a floor plan: each room holds a piece built for it.
-const PLAN_ROOMS: { area: string; room: string; id: string; note: string; focus?: string }[] = [
-  { area: 'hall', room: 'Front hall', id: 'bench', note: 'Entryway bench with cubbies for shoes' },
-  { area: 'kitchen', room: 'Kitchen', id: 'dog_crate', note: 'Dog crate that doubles as an end table', focus: '50% 60%' },
+// `door` cuts an opening in the room's right wall.
+const PLAN_ROOMS: {
+  area: string;
+  room: string;
+  id: string;
+  note: string;
+  focus?: string;
+  door?: boolean;
+}[] = [
+  { area: 'hall', room: 'Front hall', id: 'bench', note: 'Entryway bench with cubbies for shoes', door: true },
+  { area: 'kitchen', room: 'Kitchen', id: 'dog_crate', note: 'Dog crate that doubles as an end table', focus: '50% 60%', door: true },
   { area: 'stairs', room: 'Stairs', id: 'baby_gate', note: 'Gate built to match the stair spindles' },
-  { area: 'kids', room: "Kids' room", id: 'kids_wardrobe', note: 'Dress-up wardrobe at kid height', focus: '50% 35%' },
+  { area: 'kids', room: "Kids' room", id: 'kids_wardrobe', note: 'Dress-up wardrobe at kid height', focus: '50% 35%', door: true },
   { area: 'play', room: 'Playroom', id: 'toy_storage', note: 'Toy bins painted to match the built-ins' },
 ];
 
@@ -119,9 +127,14 @@ const ProcessSteps = () => (
 const HomePage = () => (
   <>
     <section className="wrap plan-wrap" aria-label="Recent work, room by room">
+      <div className="plan-dim" aria-hidden="true" />
       <div className="plan">
+        <span className="win" style={{ left: '14%' }} aria-hidden="true" />
+        <span className="win" style={{ left: '58%' }} aria-hidden="true" />
+        <span className="win win-bottom" style={{ left: '10%' }} aria-hidden="true" />
+        <span className="win win-bottom" style={{ left: '78%' }} aria-hidden="true" />
         <div className="room living">
-          <h1>Custom woodworking for real family homes.</h1>
+          <h1>Custom builds for the spot you’ve got.</h1>
           <p className="lede">
             I'm Joe. I build custom pieces for houses with kids, dogs, and walls that are never quite
             square: wardrobes, crates, benches, built-ins, and the occasional thing nobody sells.
@@ -140,18 +153,23 @@ const HomePage = () => (
             <Link
               key={r.area}
               to={projectLink(p)}
-              className={`room ${r.area}`}
+              className={`room ${r.area}${r.door ? ' has-door' : ''}`}
               aria-label={`${r.room}: ${r.note}. See the finished piece and build photos.`}
             >
               <span className="photo">
                 <img src={p.imageUrl} alt="" style={r.focus ? { objectPosition: r.focus } : undefined} />
               </span>
-              <span className="room-name">{r.room}</span>
+              <span className="room-name">
+                {r.room}
+              </span>
               <span className="room-note">{r.note}</span>
             </Link>
           );
         })}
       </div>
+      <p className="plan-title" aria-hidden="true">
+        <span className="room-name">First floor plan</span>
+      </p>
     </section>
 
     <section className="about wrap">
@@ -516,14 +534,15 @@ const ContactPage = () => (
         </div>
       </div>
 
-      {/* Here's me, and here's where I work */}
+      {/* Here's me, at work in the shop */}
       <div className="contact-photos">
         <img
           className="contact-shop"
-          src="images/contact/shop.jpeg"
-          alt="The shop: a basement workshop with a table saw, workbench and a wall of clamps"
+          src="images/contact/joe-shop.jpeg"
+          alt="Joe in his shop apron, setting up a crosscut sled on the table saw"
         />
-        <img className="contact-me" src="images/contact/joe-portrait.jpeg" alt="Joe in his shop apron" />
+        {/* The maker's mark, stamped on the corner like it would be on a finished piece */}
+        <img className="contact-stamp" src="images/contact/logo-stamp.jpg" alt="" width={320} height={320} />
       </div>
     </section>
 

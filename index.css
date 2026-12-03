@@ -399,13 +399,6 @@ button.room:hover .room-name {
   margin-top: 1.75rem;
 }
 
-.living-name {
-  position: absolute;
-  left: clamp(1.5rem, 3.5vw, 3rem);
-  bottom: 1rem;
-  color: var(--muted);
-}
-
 /* A door: the opening in the living room's bottom wall, leaf and swing */
 .living::after {
   content: '';
@@ -610,6 +603,8 @@ button.room:hover .room-name {
   font-weight: 800;
   font-variation-settings: 'wdth' 70;
   letter-spacing: -0.015em;
+  /* The condensed cut closes up its spaces; open them so words stay words */
+  word-spacing: 0.06em;
   line-height: 0.92;
 }
 
@@ -1750,39 +1745,201 @@ a.item-photo:hover img {
   }
 }
 
-/* Contact photos: the shop, with Joe's portrait set into its corner */
+/* Contact photo: Joe at work in the shop, with the log mark stamped on its corner */
 .contact-photos {
   position: relative;
   align-self: start;
-  padding-bottom: clamp(3rem, 6vw, 5rem);
+}
+
+.contact-stamp {
+  position: absolute;
+  right: -1.25rem;
+  bottom: -1.25rem;
+  width: clamp(5.5rem, 9vw, 7.5rem);
+  height: auto;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 6px 16px -6px rgb(22 24 26 / 0.35);
 }
 
 .contact-shop {
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  border: 1px solid var(--ink);
-}
-
-.contact-me {
-  position: absolute;
-  left: clamp(-2rem, -2vw, -1rem);
-  bottom: 0;
-  width: 42%;
   aspect-ratio: 4 / 5;
   object-fit: cover;
-  object-position: 50% 25%;
-  border: 6px solid var(--paper);
-  outline: 1px solid var(--ink);
+  object-position: 50% 0;
+  border: 1px solid var(--ink);
 }
 
 @media (max-width: 900px) {
   .contact-photos {
-    max-width: 34rem;
+    max-width: 30rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .contact-stamp {
+    right: 0.75rem;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Home plan: the drafting marks that make the boxes read as a plan.
+   Windows break the outer wall, doors cut the inner walls with their
+   swings drawn, and the sheet carries a dimension line and a title.
+------------------------------------------------------------------- */
+.plan-wrap .plan {
+  --outer-wall: 16px;
+  --wall: 10px;
+  position: relative;
+  border-width: var(--outer-wall);
+  gap: var(--wall);
+}
+
+/* Window: a break in the outer wall with the glass drawn as thin lines */
+.plan-wrap .win {
+  position: absolute;
+  z-index: 2;
+  top: calc(-1 * var(--outer-wall));
+  width: clamp(56px, 11%, 120px);
+  height: var(--outer-wall);
+  border-left: 3px solid var(--ink);
+  border-right: 3px solid var(--ink);
+  background:
+    linear-gradient(var(--ink), var(--ink)) center / 100% 1.5px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) top / 100% 1.5px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) bottom / 100% 1.5px no-repeat,
+    var(--paper);
+  pointer-events: none;
+}
+
+.plan-wrap .win-bottom {
+  top: auto;
+  bottom: calc(-1 * var(--outer-wall));
+}
+
+/* Doors: an opening in the room's right wall, leaf and swing inside */
+.plan-wrap .has-door .room-note {
+  padding-right: 3.75rem;
+}
+
+.plan-wrap .has-door::after,
+.plan-wrap .living::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  background: var(--paper);
+  pointer-events: none;
+}
+
+.plan-wrap .has-door::after {
+  /* Wide enough to cut an outer wall too, where a room's door leads outside */
+  right: calc(-1 * var(--outer-wall));
+  bottom: 1rem;
+  width: var(--outer-wall);
+  height: 48px;
+}
+
+.plan-wrap .has-door::before,
+.plan-wrap .living::before {
+  content: '';
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  border: 0 solid var(--ink);
+  border-top-width: 1px;
+  border-left-width: 1px;
+  border-top-left-radius: 100% 100%;
+  pointer-events: none;
+}
+
+/* Hinge at the lower jamb, leaf swung open along the floor, arc back to the wall */
+.plan-wrap .has-door::before {
+  right: 0;
+  bottom: 1rem;
+  border-bottom-width: 2.5px;
+}
+
+/* The front door in the living room's lower wall */
+.plan-wrap .living::after {
+  right: 1.5rem;
+  bottom: calc(-1 * var(--wall));
+  width: 48px;
+  height: var(--wall);
+}
+
+.plan-wrap .living::before {
+  right: 1.5rem;
+  bottom: 0;
+  border-right: 2.5px solid var(--ink);
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+
+/* Dimension line above the plan: a thin line with ticks at each end */
+.plan-dim {
+  position: relative;
+  height: 1px;
+  margin: 0.75rem 0 1.25rem;
+  background: var(--ink);
+}
+
+.plan-dim::before,
+.plan-dim::after {
+  content: '';
+  position: absolute;
+  top: -6px;
+  width: 1px;
+  height: 13px;
+  background: var(--ink);
+  transform: rotate(45deg);
+}
+
+.plan-dim::before { left: 0; }
+.plan-dim::after { right: 0; }
+
+/* Sheet title under the plan */
+.plan-title {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0.9rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.plan-title .room-name {
+  color: var(--ink);
+}
+
+@media (max-width: 560px) {
+  .plan-wrap .plan {
+    --outer-wall: 10px;
+    --wall: 6px;
   }
 
-  .contact-me {
-    left: 1rem;
+  .plan-wrap .has-door .room-note {
+    padding-right: 2.25rem;
+  }
+
+  .plan-wrap .has-door::before,
+  .plan-wrap .living::before {
+    width: 32px;
+    height: 32px;
+  }
+
+  .plan-wrap .has-door::after,
+  .plan-wrap .living::after {
+    height: 32px;
+  }
+
+  .plan-wrap .living::after {
+    width: 32px;
+    height: var(--wall);
+  }
+
+  .plan-wrap .has-door::before,
+  .plan-wrap .has-door::after {
+    bottom: 0.6rem;
   }
 }
