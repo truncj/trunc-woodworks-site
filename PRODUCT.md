@@ -12,7 +12,7 @@ Families in North Jersey (around Mahwah, NJ) who need a custom piece for a speci
 
 ## Product Purpose
 
-Trunc Woodworks is Joe's side business building custom furniture. The site shows finished pieces and their build photos, lists standard pieces with starting prices, and gets visitors to email Joe about a project. Success is a visitor emailing with a photo and rough measurements of their space.
+Trunc Woodworks is Joe's side business: custom woodworking of all kinds, from furniture to built-ins, shop fixtures and one-off projects. The site shows finished pieces and their build photos, lists standard pieces with starting prices, and gets visitors to email Joe about a project. Success is a visitor emailing with a photo and rough measurements of their space.
 
 ## Positioning
 

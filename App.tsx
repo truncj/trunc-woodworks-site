@@ -125,7 +125,7 @@ const HomePage = () => (
     <section className="wrap plan-wrap" aria-label="Recent work, room by room">
       <div className="plan">
         <div className="room living">
-          <h1>Custom furniture for real family homes.</h1>
+          <h1>Custom woodworking for real family homes.</h1>
           <p className="lede">
             I'm Joe. From my shop in Mahwah, NJ, I build custom pieces for houses with kids, dogs, and walls that are never quite
             square: wardrobes, crates, benches, built-ins, and the occasional thing nobody sells.
@@ -488,7 +488,6 @@ const CatalogPage = () => (
                       ) : (
                         <strong>{item.name}</strong>
                       )}
-                      <a href={projectMailto(`Quote: ${item.name}`)} className="link">Ask about this</a>
                     </span>
                   </div>
                 </td>
