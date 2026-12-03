@@ -21,7 +21,7 @@ const Navbar: React.FC = () => {
         <Link to={NavRoute.HOME} className="brand" aria-label="Trunc Woodworks, home">
           <img src={BRAND_LOGO.src} alt="" />
           <span className="brand-name">
-            Trunc <em>Woodworks</em>
+            Trunc Woodworks
           </span>
         </Link>
 

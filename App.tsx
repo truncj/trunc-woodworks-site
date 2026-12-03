@@ -43,10 +43,7 @@ const HomePage = () => {
       <section className="intro">
         <div className="wrap intro-grid">
           <div>
-            <p className="tag">Custom woodworking · Mahwah, NJ</p>
-            <h1 style={{ marginTop: '1.25rem' }}>
-              Furniture for the <em>odd corners</em> of real family homes.
-            </h1>
+            <h1>Custom furniture for real family homes.</h1>
             <p className="intro-lede">
               I'm Joe. I build custom pieces for houses with kids, dogs, and walls that are never
               quite square: wardrobes, crates, benches, built-ins, and the occasional thing nobody sells.
@@ -60,10 +57,9 @@ const HomePage = () => {
 
           <figure className="intro-figure">
             <img src={crate.imageUrl} alt="A birch furniture-style dog crate with square cutouts, a black dog lying inside" />
-            <span className="note">Reviewed by the dog. No complaints so far.</span>
             <figcaption>
               <b>No. {projectNo(crate)}</b>
-              <span>Dog crate that doubles as an end table</span>
+              <span>Dog crate and end table. The dog approves.</span>
             </figcaption>
           </figure>
         </div>
@@ -77,8 +73,7 @@ const HomePage = () => {
           </figure>
 
           <div>
-            <p className="tag">How I work</p>
-            <h2 style={{ marginTop: '1rem' }}>
+            <h2>
               Built for the way your family actually uses a room.
             </h2>
             <div className="about-copy">
@@ -95,17 +90,14 @@ const HomePage = () => {
 
             <ul className="principles">
               <li>
-                <span className="tag pencil">01</span>
                 <h3>Made for your home</h3>
                 <p>Sized to your space, down to the quarter inch. Nothing off a shelf.</p>
               </li>
               <li>
-                <span className="tag pencil">02</span>
                 <h3>Built to last</h3>
                 <p>Solid wood, real joinery, and attention to detail. It stands up to daily life, and to kids.</p>
               </li>
               <li>
-                <span className="tag pencil">03</span>
                 <h3>Safe and solid</h3>
                 <p>Durable hardwoods, rounded edges where little heads go, and family-friendly finishes.</p>
               </li>
@@ -138,8 +130,7 @@ const HomePage = () => {
       <section className="process">
         <div className="wrap process-grid">
           <div>
-            <p className="tag">Commissions</p>
-            <h2 style={{ marginTop: '1rem' }}>How a project usually goes</h2>
+            <h2>How a project usually goes</h2>
           </div>
           <ol className="steps">
             <li>
@@ -167,7 +158,6 @@ const HomePage = () => {
       <section className="shop" aria-labelledby="shop-title">
         <div className="wrap section-head">
           <h2 id="shop-title">From the bench</h2>
-          <span className="tag">Scroll sideways →</span>
         </div>
         <div className="shop-strip">
           {SHOP_PHOTOS.map((s) => (
@@ -182,7 +172,7 @@ const HomePage = () => {
       <section className="cta">
         <div className="wrap cta-inner">
           <h2>
-            Got a <em>weird corner</em>? Let's fill it.
+            Got a weird corner? Let's fill it.
           </h2>
           <div>
             <p>Email is the easiest way to reach me. Tell me what you're thinking and I'll usually get back to you within a day.</p>
@@ -279,7 +269,7 @@ const PortfolioPage = () => {
     <>
       <section className="page-head">
         <div className="wrap page-head-grid">
-          <h1>The <em>work</em></h1>
+          <h1>The work</h1>
           <p>
             Finished pieces, and the build photos behind them. Click any project to see how it came
             together, from rough lumber to the room it lives in.
@@ -349,7 +339,7 @@ const CatalogPage = () => (
   <>
     <section className="page-head">
       <div className="wrap page-head-grid">
-        <h1>Price <em>list</em></h1>
+        <h1>Price list</h1>
         <p>
           Things I've built before and am always happy to build again. Prices are starting points:
           size, wood, and finish all move the number, and every one of these can be changed to fit.
@@ -384,7 +374,7 @@ const CatalogPage = () => (
       </ul>
 
       <div className="price-foot">
-        <h2>Something <em>not on the list?</em></h2>
+        <h2>Something not on the list?</h2>
         <div>
           <p>Most of what I build started with someone saying "I can't find one that fits." Tell me about yours.</p>
           <Link to={NavRoute.CONTACT} className="btn">Start a project</Link>
@@ -399,7 +389,7 @@ const ContactPage = () => (
   <>
     <section className="page-head">
       <div className="wrap page-head-grid">
-        <h1>Let's build <em>something.</em></h1>
+        <h1>Let's build something.</h1>
         <p>Email is the best way to reach me. I usually reply within a day, often sooner.</p>
       </div>
     </section>
