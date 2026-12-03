@@ -591,6 +591,114 @@ button.room:hover .room-name {
 }
 
 /* ------------------------------------------------------------------
+   Home, at full strength: the plan's walls, marks and red carried
+   through every section instead of only the first screen.
+------------------------------------------------------------------- */
+.plan-wrap {
+  max-width: 1560px;
+}
+
+.plan-wrap .plan {
+  border-width: 16px;
+  gap: 10px;
+}
+
+.living h1 {
+  font-size: clamp(3rem, 6.8vw, 6rem);
+  font-weight: 800;
+  font-variation-settings: 'wdth' 70;
+  letter-spacing: -0.015em;
+  line-height: 0.92;
+}
+
+.plan-wrap .room-name {
+  font-size: 0.9rem;
+}
+
+.plan-wrap .photo .pin {
+  min-width: 2.1rem;
+  height: 2.1rem;
+  font-size: 1rem;
+}
+
+/* The three promises and the process steps sit in walled rooms too */
+.process .steps {
+  gap: var(--wall);
+  background: var(--ink);
+  border: var(--outer-wall) solid var(--ink);
+}
+
+.process .steps li {
+  background: var(--paper);
+  border-top: 0;
+  padding: clamp(1.25rem, 2.4vw, 2rem);
+  gap: 1rem;
+}
+
+.process .steps .pin {
+  min-width: 3.25rem;
+  height: 3.25rem;
+  font-size: 1.5rem;
+  font-variation-settings: var(--tight);
+}
+
+.process .steps h3 {
+  font-size: clamp(1.6rem, 2.4vw, 2.1rem);
+}
+
+/* The shop is the basement: an ink band under the house */
+.shop {
+  background: var(--ink);
+  color: var(--paper);
+  padding-top: clamp(3rem, 6vw, 5rem);
+  padding-bottom: clamp(2.5rem, 5vw, 4rem);
+  margin-bottom: clamp(3rem, 7vw, 6rem);
+}
+
+.shop h2 {
+  font-size: clamp(2.4rem, 5vw, 4.25rem);
+  font-variation-settings: 'wdth' 72;
+}
+
+.shop-strip {
+  scrollbar-color: #5c6268 var(--ink);
+}
+
+.shop-strip img {
+  border-color: var(--paper);
+  height: clamp(240px, 30vw, 380px);
+}
+
+.shop-strip figcaption {
+  color: #c9ced2;
+}
+
+/* The call to action is the one room painted in the mark colour */
+.cta-home {
+  background: var(--mark);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+.cta-home h2 {
+  font-size: clamp(2.6rem, 6.4vw, 5.5rem);
+  font-variation-settings: 'wdth' 72;
+  line-height: 0.92;
+}
+
+.cta-home p {
+  color: #fff;
+}
+
+.cta-home .mail {
+  text-decoration-color: #fff;
+}
+
+.cta-home .mail:hover {
+  color: var(--ink);
+}
+
+/* ------------------------------------------------------------------
    Inner pages
 ------------------------------------------------------------------- */
 .page-head {

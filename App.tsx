@@ -145,7 +145,7 @@ const HomePage = () => (
     </section>
 
     <section className="wrap">
-      <div className="cta">
+      <div className="cta cta-home">
         <h2>Got a weird corner? Let's fill it.</h2>
         <div>
           <p>Email is the easiest way to reach me. Tell me what you're thinking and I'll usually get back to you within a day.</p>
