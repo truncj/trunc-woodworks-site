@@ -498,12 +498,9 @@ const CatalogPage = () => (
 // The contact details sit in a title block, like the corner of a drawing set.
 const ContactPage = () => (
   <>
-    <section className="page-head wrap">
-      <h1>Let's build something.</h1>
-    </section>
-
     <section className="wrap contact">
-      <div>
+      <div className="contact-main">
+        <h1>Let's build something.</h1>
         <div className="mail-row">
           <a href={PROJECT_MAILTO} className="mail mail-big">{CONTACT_EMAIL}</a>
           <CopyEmail />
@@ -520,10 +517,12 @@ const ContactPage = () => (
         </div>
       </div>
 
+      <figure className="tb-photo">
+        <img src="images/contact/joe-shop.jpeg" alt="Joe at the table saw in the shop, lining up a crosscut sled" />
+      </figure>
+
+      {/* The title block runs along the bottom of the sheet, like on a drawing */}
       <div className="title-wrap">
-        <figure className="tb-photo">
-          <img src="images/contact/joe-shop.jpeg" alt="Joe at the table saw in the shop, lining up a crosscut sled" />
-        </figure>
         <dl className="title-block">
           <div><dt>Built by</dt><dd>Joe, Trunc Woodworks</dd></div>
           <div><dt>Location</dt><dd>Mahwah, New Jersey</dd></div>
