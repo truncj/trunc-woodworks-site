@@ -890,19 +890,53 @@ a.shop-item:hover img {
   padding-bottom: clamp(4rem, 6vw, 5rem);
 }
 
-/* Desktop: the side rooms' photos fill the room instead of leaving paper below */
+/* Desktop: the living room runs across the front of the plan, headline at
+   top left where the eye starts, and the rooms below keep their photos'
+   natural shape: two wide rooms, then three. */
 @media (min-width: 981px) {
-  .hall .photo,
-  .kitchen .photo {
-    flex: 1;
-    aspect-ratio: auto;
-    min-height: 12rem;
+  .plan-wrap .plan {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-areas:
+      'living living living living living living'
+      'hall hall hall stairs stairs stairs'
+      'kitchen kitchen kids kids play play';
   }
 
-  .hall .photo img,
-  .kitchen .photo img {
-    position: absolute;
-    inset: 0;
+  .plan-wrap .hall .photo,
+  .plan-wrap .stairs .photo {
+    aspect-ratio: 3 / 2;
+  }
+
+  .plan-wrap .kitchen .photo,
+  .plan-wrap .kids .photo,
+  .plan-wrap .play .photo {
+    aspect-ratio: 4 / 3;
+  }
+
+  .plan-wrap .living {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: clamp(2rem, 5vw, 5rem);
+    align-items: end;
+    padding: clamp(2rem, 4vw, 3.5rem) clamp(1.5rem, 3.5vw, 3rem) 4.5rem;
+  }
+
+  .plan-wrap .living h1 {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    align-self: end;
+  }
+
+  .plan-wrap .living .lede {
+    grid-column: 2;
+    grid-row: 1;
+    margin-top: 0;
+  }
+
+  .plan-wrap .living .actions {
+    grid-column: 2;
+    grid-row: 2;
+    margin-top: 1.5rem;
   }
 }
 
@@ -1287,10 +1321,23 @@ a.item-photo:hover img {
   opacity: 0.85;
 }
 
-.item-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.25rem;
+.item-name {
+  display: grid;
+  gap: 0.2rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.item-photos {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.item-name:hover strong {
+  color: var(--mark);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
 }
 
 .item span {

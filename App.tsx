@@ -480,15 +480,15 @@ const CatalogPage = () => (
                       <span className="item-photo"><img src={item.imageUrl} alt="" loading="lazy" /></span>
                     )}
                     <span>
-                      <strong>{item.name}</strong>
-                      <span className="item-links">
-                        {p && (
-                          <Link to={projectLink(p)} className="link">
-                            See the build{builds ? ` (${builds} photo${builds === 1 ? '' : 's'})` : ''}
-                          </Link>
-                        )}
-                        <a href={projectMailto(`Quote: ${item.name}`)} className="link">Ask about this</a>
-                      </span>
+                      {p ? (
+                        <Link to={projectLink(p)} className="item-name">
+                          <strong>{item.name}</strong>
+                          <span className="item-photos">{builds ? `${builds + 1} photos` : 'Photos'}</span>
+                        </Link>
+                      ) : (
+                        <strong>{item.name}</strong>
+                      )}
+                      <a href={projectMailto(`Quote: ${item.name}`)} className="link">Ask about this</a>
                     </span>
                   </div>
                 </td>
