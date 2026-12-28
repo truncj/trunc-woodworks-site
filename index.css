@@ -1079,21 +1079,6 @@ a.shop-item:hover img {
   }
 }
 
-.video-heading {
-  margin-bottom: 1rem;
-}
-
-/* TikTok's embed sets its own size and margins inline */
-.tiktok-feed {
-  min-height: 44px;
-  margin-bottom: clamp(2rem, 5vw, 4rem);
-}
-
-.tiktok-feed .tiktok-embed {
-  margin: 0 !important;
-  max-width: 720px;
-}
-
 .video-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
