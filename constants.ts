@@ -383,10 +383,11 @@ export const GALLERY_PROJECTS: Project[] = [
   },
 ];
 
-// Videos that always stay on the Work page. New posts show up on their own in TikTokFeed.
+// Videos that always stay on the Work page, with our own titles. Newer ones come from
+// data/tiktok.json, which .github/workflows/tiktok.yml keeps up to date.
 export const TIKTOK_VIDEOS: TikTokVideo[] = [
-  { id: '1', embedUrl: '7492063509136608554', description: 'Custom Children\'s Costume Wardrobe' },
-  { id: '2', embedUrl: '7493604143953759534', description: 'Router Table Cabinet Build' },
-  { id: '3', embedUrl: '7492064368994094378', description: '3D Printed Baby Gate Repair' },
-  { id: '4', embedUrl: '7503267279488994606', description: 'Power Wheels Battery Swap' },
+  { id: '7492063509136608554', caption: 'Custom Children\'s Costume Wardrobe' },
+  { id: '7493604143953759534', caption: 'Router Table Cabinet Build' },
+  { id: '7492064368994094378', caption: '3D Printed Baby Gate Repair' },
+  { id: '7503267279488994606', caption: 'Power Wheels Battery Swap' },
 ];

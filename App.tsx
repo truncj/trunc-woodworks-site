@@ -4,13 +4,11 @@ import { ArrowLeft, ArrowRight, Check, Copy, X } from 'lucide-react';
 
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
-import TikTokFeed from './components/TikTokFeed';
+import VideoGrid from './components/VideoGrid';
 import { NavRoute, Project } from './types';
 import {
   GALLERY_PROJECTS,
   CATALOG_ITEMS,
-  TIKTOK_HANDLE,
-  TIKTOK_VIDEOS,
   CONTACT_EMAIL,
   PROJECT_MAILTO,
   projectMailto,
@@ -407,36 +405,7 @@ const PortfolioPage = () => {
           </div>
         )}
 
-        {tab === 'videos' && (
-          <>
-            <h2 className="video-heading">Latest videos</h2>
-            <TikTokFeed />
-            <h2 className="video-heading">A few to start with</h2>
-            <div className="video-grid">
-              {TIKTOK_VIDEOS.map((v) => (
-                <div key={v.id}>
-                  <div className="frame">
-                    <iframe
-                      src={`https://www.tiktok.com/embed/v2/${v.embedUrl}`}
-                      allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
-                      title={v.description}
-                      loading="lazy"
-                    />
-                  </div>
-                  <p>{v.description}</p>
-                  <a
-                    className="link"
-                    href={`https://www.tiktok.com/@${TIKTOK_HANDLE}/video/${v.embedUrl}`}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Watch on TikTok
-                  </a>
-                </div>
-              ))}
-            </div>
-          </>
-        )}
+        {tab === 'videos' && <VideoGrid />}
       </div>
 
       <EmailCta heading="Something like this for your place?" />

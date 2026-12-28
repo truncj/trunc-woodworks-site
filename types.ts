@@ -9,9 +9,8 @@ export interface Project {
 }
 
 export interface TikTokVideo {
-  id: string;
-  embedUrl: string; // Ideally the video ID or full embed code structure
-  description: string;
+  id: string; // The number at the end of the video's TikTok address
+  caption: string;
 }
 
 export interface CatalogItem {
