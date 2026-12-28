@@ -29,9 +29,11 @@ export const projectMailto = (subject = 'A project idea') =>
 
 export const PROJECT_MAILTO = projectMailto();
 
+export const TIKTOK_HANDLE = 'truncwoodworks';
+
 export const SOCIAL_LINKS = {
   instagram: 'https://instagram.com/truncwoodworks',
-  tiktok: 'https://tiktok.com/@truncwoodworks',
+  tiktok: `https://tiktok.com/@${TIKTOK_HANDLE}`,
   youtube: 'https://youtube.com/@truncwoodworks',
   email: PROJECT_MAILTO
 };
@@ -381,6 +383,7 @@ export const GALLERY_PROJECTS: Project[] = [
   },
 ];
 
+// Videos that always stay on the Work page. New posts show up on their own in TikTokFeed.
 export const TIKTOK_VIDEOS: TikTokVideo[] = [
   { id: '1', embedUrl: '7492063509136608554', description: 'Custom Children\'s Costume Wardrobe' },
   { id: '2', embedUrl: '7493604143953759534', description: 'Router Table Cabinet Build' },
